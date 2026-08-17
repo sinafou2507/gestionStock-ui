@@ -1,0 +1,59 @@
+$primary: #6366f1;
+$primary-light: #eef2ff;
+$success: #059669;
+$success-light: #ecfdf5;
+$text-dark: #1a1a2e;
+$text-gray: #6b7280;
+$text-light: #9ca3af;
+
+.reglement-dialog { min-width: 480px; @media (max-width: 600px) { min-width: auto; } }
+
+h2[mat-dialog-title] {
+  display: flex; align-items: center; gap: 10px; font-size: 20px; font-weight: 700; color: $text-dark; margin-bottom: 4px;
+  .dialog-icon { font-size: 24px; width: 24px; height: 24px; color: $primary; }
+}
+
+.payment-summary {
+  background: #f9fafb; border-radius: 12px; padding: 16px; margin-bottom: 20px; border: 1px solid #f0f0f0;
+}
+.summary-row { display: flex; justify-content: space-between; align-items: center; padding: 6px 0; }
+.summary-label { font-size: 13px; color: $text-gray; font-weight: 500; }
+.summary-val { font-size: 14px; font-weight: 700; color: $text-dark;
+  &.paid { color: $success; }
+  &.reste-val { color: $primary; font-size: 18px; }
+}
+.summary-divider { height: 1px; background: #e5e7eb; margin: 8px 0; }
+.summary-row.reste { padding-top: 10px; }
+
+.form-fields { display: flex; flex-direction: column; gap: 4px; }
+
+.montant-row { display: flex; align-items: flex-start; gap: 12px; }
+.montant-field { flex: 1; }
+.fcfa-suffix { font-weight: 600; color: $text-gray; padding-right: 8px; }
+.btn-tout {
+  margin-top: 8px; border-color: $primary !important; color: $primary; font-weight: 600; border-radius: 10px !important; white-space: nowrap;
+  &:hover { background: $primary-light; }
+}
+
+.full-width { width: 100%; }
+
+.field-error {
+  display: flex; align-items: center; gap: 6px; font-size: 12px; color: #dc2626; font-weight: 600; margin-bottom: 8px;
+  mat-icon { font-size: 16px; width: 16px; height: 16px; }
+}
+
+.progress-preview {
+  background: #f9fafb; border-radius: 10px; padding: 14px 16px; margin-top: 8px; border: 1px solid #f0f0f0;
+}
+.progress-label-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; font-size: 12px; color: $text-gray; font-weight: 600; }
+.progress-pct { font-weight: 800; color: $primary; }
+.progress-bar-wrapper { height: 8px; background: #e5e7eb; border-radius: 4px; overflow: hidden; }
+.progress-bar-fill {
+  height: 100%; background: $primary; border-radius: 4px; transition: width 0.3s ease;
+  &.complete { background: $success; }
+}
+
+mat-dialog-actions {
+  padding: 16px 0 0 !important;
+  button { border-radius: 10px !important; font-weight: 600; }
+}

@@ -1,0 +1,27 @@
+.fournisseur-form {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 450px;
+
+  @media (max-width: 600px) {
+    min-width: auto;
+  }
+}
+
+.full-width {
+  width: 100%;
+}
+
+.form-row {
+  display: flex;
+  gap: 16px;
+
+  mat-form-field {
+    flex: 1;
+  }
+}
+
+mat-slide-toggle {
+  margin-top: 8px;
+}

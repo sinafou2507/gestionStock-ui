@@ -1,0 +1,216 @@
+<div class="reappro-page">
+  <div class="page-header">
+    <h1>Réapprovisionnement</h1>
+    <button mat-flat-button color="primary" (click)="openCreateDialog()" matTooltip="Créer une nouvelle demande de réapprovisionnement">
+      <mat-icon>add</mat-icon>
+      Nouvelle Demande
+    </button>
+  </div>
+
+  <!-- Stats Cards -->
+  <div class="kpi-grid">
+    <app-kpi-card
+      icon="inventory"
+      label="Total demandes"
+      [value]="totalDemandes.toString()"
+      color="#667eea"
+      tooltip="Nombre total de demandes de réapprovisionnement">
+    </app-kpi-card>
+    <app-kpi-card
+      icon="hourglass_empty"
+      label="En attente"
+      [value]="enAttente.toString()"
+      color="#ed8936"
+      tooltip="Demandes en attente de validation">
+    </app-kpi-card>
+    <app-kpi-card
+      icon="check_circle"
+      label="Validées"
+      [value]="validees.toString()"
+      color="#48bb78"
+      tooltip="Demandes validées ou commandées">
+    </app-kpi-card>
+    <app-kpi-card
+      icon="local_shipping"
+      label="Reçues"
+      [value]="recues.toString()"
+      color="#a0aec0"
+      tooltip="Marchandises reçues et intégrées au stock">
+    </app-kpi-card>
+  </div>
+
+  <!-- Tabs -->
+  <mat-tab-group animationDuration="200ms">
+    <!-- Tab 1: Demandes -->
+    <mat-tab label="Demandes de réapprovisionnement">
+      <div class="tab-content">
+        <mat-card>
+          <!-- Search & Filter Toolbar -->
+          <div class="table-toolbar">
+            <mat-form-field appearance="outline" class="search-field">
+              <mat-icon matPrefix>search</mat-icon>
+              <mat-label>Rechercher</mat-label>
+              <input matInput [(ngModel)]="searchValue" (ngModelChange)="applyFilter()"
+                     placeholder="Produit ou demandeur...">
+              @if (searchValue) {
+                <button matSuffix mat-icon-button (click)="searchValue = ''; applyFilter()">
+                  <mat-icon>close</mat-icon>
+                </button>
+              }
+            </mat-form-field>
+
+            <mat-button-toggle-group [(ngModel)]="statutFilter" (ngModelChange)="applyFilter()"
+                                     matTooltip="Filtrer par statut de la demande">
+              <mat-button-toggle value="">Tous</mat-button-toggle>
+              <mat-button-toggle value="en_attente">En attente</mat-button-toggle>
+              <mat-button-toggle value="validee">Validées</mat-button-toggle>
+              <mat-button-toggle value="recue">Reçues</mat-button-toggle>
+            </mat-button-toggle-group>
+
+            <span class="toolbar-spacer"></span>
+            <span class="result-count">{{ demandeDataSource.filteredData.length }} demande(s)</span>
+          </div>
+
+          <div class="table-responsive">
+            <table mat-table [dataSource]="demandeDataSource" matSort #demandeSort="matSort" class="full-width">
+              <ng-container matColumnDef="produit">
+                <th mat-header-cell *matHeaderCellDef mat-sort-header matTooltip="Produit à réapprovisionner">Produit</th>
+                <td mat-cell *matCellDef="let demande">{{ demande.produitNom }}</td>
+              </ng-container>
+
+              <ng-container matColumnDef="demandeur">
+                <th mat-header-cell *matHeaderCellDef mat-sort-header matTooltip="Personne ayant créé la demande">Demandeur</th>
+                <td mat-cell *matCellDef="let demande">{{ demande.demandeurNom }}</td>
+              </ng-container>
+
+              <ng-container matColumnDef="quantite">
+                <th mat-header-cell *matHeaderCellDef mat-sort-header matTooltip="Quantité demandée">Quantité</th>
+                <td mat-cell *matCellDef="let demande">{{ demande.quantiteDemandee }}</td>
+              </ng-container>
+
+              <ng-container matColumnDef="statut">
+                <th mat-header-cell *matHeaderCellDef mat-sort-header matTooltip="Étape actuelle de la demande">Statut</th>
+                <td mat-cell *matCellDef="let demande">
+                  <span [class]="getStatusBadge(demande.statut).cssClass"
+                        [matTooltip]="getStatusBadge(demande.statut).tooltip">
+                    {{ getStatusBadge(demande.statut).label }}
+                  </span>
+                </td>
+              </ng-container>
+
+              <ng-container matColumnDef="date">
+                <th mat-header-cell *matHeaderCellDef mat-sort-header matTooltip="Date de création de la demande">Date</th>
+                <td mat-cell *matCellDef="let demande">
+                  {{ demande.dateDemande | date:'dd/MM/yyyy HH:mm' }}
+                </td>
+              </ng-container>
+
+              <ng-container matColumnDef="actions">
+                <th mat-header-cell *matHeaderCellDef>Actions</th>
+                <td mat-cell *matCellDef="let demande">
+                  <div class="actions-cell">
+                    <button mat-icon-button matTooltip="Voir les détails de la demande"
+                            (click)="openDetailDialog(demande)">
+                      <mat-icon>visibility</mat-icon>
+                    </button>
+                    @if (canValidate(demande)) {
+                      <button mat-icon-button matTooltip="Valider ou rejeter cette demande"
+                              class="action-validate"
+                              (click)="openValidationDialog(demande)">
+                        <mat-icon>gavel</mat-icon>
+                      </button>
+                    }
+                    @if (canReceive(demande)) {
+                      <button mat-icon-button matTooltip="Enregistrer la réception de la marchandise"
+                              class="action-receive"
+                              (click)="openReceptionDialog(demande)">
+                        <mat-icon>local_shipping</mat-icon>
+                      </button>
+                    }
+                  </div>
+                </td>
+              </ng-container>
+
+              <tr mat-header-row *matHeaderRowDef="demandeColumns"></tr>
+              <tr mat-row *matRowDef="let row; columns: demandeColumns;"></tr>
+            </table>
+          </div>
+
+          @if (demandeDataSource.filteredData.length === 0) {
+            <div class="empty-state">
+              <mat-icon>inbox</mat-icon>
+              <h3>Aucune demande trouvée</h3>
+              <p>{{ searchValue || statutFilter ? 'Modifiez vos filtres.' : 'Aucune demande de réapprovisionnement.' }}</p>
+            </div>
+          }
+
+          <mat-paginator #demandePaginator [pageSizeOptions]="[10, 25, 50]" showFirstLastButtons />
+        </mat-card>
+      </div>
+    </mat-tab>
+
+    <!-- Tab 2: Produits en rupture -->
+    <mat-tab label="Produits en rupture">
+      <div class="tab-content">
+        <mat-card>
+          <div class="table-responsive">
+            <table mat-table [dataSource]="alertes" class="full-width">
+              <ng-container matColumnDef="nom">
+                <th mat-header-cell *matHeaderCellDef matTooltip="Produit en dessous du seuil">Produit</th>
+                <td mat-cell *matCellDef="let alerte">{{ alerte.nom }}</td>
+              </ng-container>
+
+              <ng-container matColumnDef="stock">
+                <th mat-header-cell *matHeaderCellDef matTooltip="Quantité actuellement en stock">Stock actuel</th>
+                <td mat-cell *matCellDef="let alerte">
+                  <span class="stock-value" [class.stock-zero]="alerte.quantiteStock === 0">
+                    {{ alerte.quantiteStock }}
+                  </span>
+                </td>
+              </ng-container>
+
+              <ng-container matColumnDef="seuil">
+                <th mat-header-cell *matHeaderCellDef matTooltip="Niveau minimum acceptable">Seuil alerte</th>
+                <td mat-cell *matCellDef="let alerte">{{ alerte.seuilAlerte }}</td>
+              </ng-container>
+
+              <ng-container matColumnDef="deficit">
+                <th mat-header-cell *matHeaderCellDef matTooltip="Unités manquantes">Déficit</th>
+                <td mat-cell *matCellDef="let alerte">
+                  <span class="badge badge-danger">-{{ alerte.deficit }}</span>
+                </td>
+              </ng-container>
+
+              <ng-container matColumnDef="actions">
+                <th mat-header-cell *matHeaderCellDef>Actions</th>
+                <td mat-cell *matCellDef="let alerte">
+                  @if (!alerte.demandeExistante) {
+                    <button mat-stroked-button color="primary"
+                            (click)="openCreateFromAlerte(alerte)"
+                            matTooltip="Créer une demande de réappro pour ce produit">
+                      <mat-icon>add_shopping_cart</mat-icon>
+                      Créer demande
+                    </button>
+                  } @else {
+                    <span class="badge badge-info" matTooltip="Une demande existe déjà pour ce produit">Demande existante</span>
+                  }
+                </td>
+              </ng-container>
+
+              <tr mat-header-row *matHeaderRowDef="alerteColumns"></tr>
+              <tr mat-row *matRowDef="let row; columns: alerteColumns;"></tr>
+            </table>
+          </div>
+
+          @if (alertes.length === 0) {
+            <div class="empty-state">
+              <mat-icon>check_circle</mat-icon>
+              <h3>Aucune rupture</h3>
+              <p>Aucun produit en rupture de stock.</p>
+            </div>
+          }
+        </mat-card>
+      </div>
+    </mat-tab>
+  </mat-tab-group>
+</div>

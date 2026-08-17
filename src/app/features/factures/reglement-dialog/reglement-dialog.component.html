@@ -1,0 +1,88 @@
+<div class="reglement-dialog">
+  <h2 mat-dialog-title>
+    <mat-icon class="dialog-icon">payments</mat-icon>
+    Enregistrer un règlement
+  </h2>
+
+  <mat-dialog-content>
+    <div class="payment-summary">
+      <div class="summary-row">
+        <span class="summary-label">Montant total</span>
+        <span class="summary-val">{{ data.montantTotal | fcfa }}</span>
+      </div>
+      <div class="summary-row">
+        <span class="summary-label">Déjà payé</span>
+        <span class="summary-val paid">{{ data.montantPaye | fcfa }}</span>
+      </div>
+      <div class="summary-divider"></div>
+      <div class="summary-row reste">
+        <span class="summary-label">Reste à payer</span>
+        <span class="summary-val reste-val">{{ data.resteAPayer | fcfa }}</span>
+      </div>
+    </div>
+
+    <div class="form-fields">
+      <div class="montant-row">
+        <mat-form-field appearance="outline" class="montant-field">
+          <mat-label>Montant du règlement *</mat-label>
+          <mat-icon matPrefix>payments</mat-icon>
+          <input matInput type="number" [(ngModel)]="montant" [min]="1" [max]="data.resteAPayer" name="montant">
+          <span matSuffix class="fcfa-suffix">FCFA</span>
+        </mat-form-field>
+        <button mat-stroked-button class="btn-tout" (click)="payerTout()" matTooltip="Payer le solde restant">
+          Tout payer
+        </button>
+      </div>
+
+      @if (montant > data.resteAPayer) {
+        <div class="field-error">
+          <mat-icon>warning</mat-icon> Le montant ne peut pas dépasser {{ data.resteAPayer | fcfa }}
+        </div>
+      }
+
+      <mat-form-field appearance="outline" class="full-width">
+        <mat-label>Mode de paiement *</mat-label>
+        <mat-icon matPrefix>account_balance_wallet</mat-icon>
+        <mat-select [(ngModel)]="modePaiement" name="modePaiement">
+          @for (mode of modesPaiement; track mode.value) {
+            <mat-option [value]="mode.value">
+              <mat-icon>{{ mode.icon }}</mat-icon> {{ mode.label }}
+            </mat-option>
+          }
+        </mat-select>
+      </mat-form-field>
+
+      <mat-form-field appearance="outline" class="full-width">
+        <mat-label>Référence</mat-label>
+        <mat-icon matPrefix>tag</mat-icon>
+        <input matInput [(ngModel)]="reference" name="reference" placeholder="N° chèque, réf. virement...">
+      </mat-form-field>
+
+      <mat-form-field appearance="outline" class="full-width">
+        <mat-label>Notes</mat-label>
+        <mat-icon matPrefix>notes</mat-icon>
+        <textarea matInput [(ngModel)]="notes" name="notes" rows="2" placeholder="Remarques..."></textarea>
+      </mat-form-field>
+    </div>
+
+    @if (montant > 0 && montant <= data.resteAPayer) {
+      <div class="progress-preview">
+        <div class="progress-label-row">
+          <span>Progression du paiement</span>
+          <span class="progress-pct">{{ progressAfter }}%</span>
+        </div>
+        <div class="progress-bar-wrapper">
+          <div class="progress-bar-fill" [style.width.%]="progressAfter" [class.complete]="progressAfter >= 100"></div>
+        </div>
+      </div>
+    }
+  </mat-dialog-content>
+
+  <mat-dialog-actions align="end">
+    <button mat-button (click)="cancel()">Annuler</button>
+    <button mat-flat-button color="primary" (click)="confirm()" [disabled]="!isValid"
+            matTooltip="Valider le règlement">
+      <mat-icon>check</mat-icon> Enregistrer le règlement
+    </button>
+  </mat-dialog-actions>
+</div>

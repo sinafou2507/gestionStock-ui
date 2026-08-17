@@ -1,0 +1,177 @@
+<div class="devis-list-page">
+  <div class="page-header">
+    <div class="page-header-left">
+      <mat-icon class="page-icon" matTooltip="Gérez vos devis et propositions commerciales">request_quote</mat-icon>
+      <div>
+        <h1>{{ ts.t('devis.title') }}</h1>
+        <p class="page-subtitle">Gérez vos propositions commerciales</p>
+      </div>
+    </div>
+    <div class="page-header-actions">
+      <button mat-stroked-button (click)="printList()" matTooltip="Imprimer la liste des devis" class="btn-print">
+        <mat-icon>print</mat-icon> Imprimer
+      </button>
+      <button mat-stroked-button (click)="exportCsv()" matTooltip="Exporter la liste en fichier CSV" class="btn-csv">
+        <mat-icon>download</mat-icon> CSV
+      </button>
+      <a mat-flat-button routerLink="/devis/new" matTooltip="Créer un nouveau devis" class="btn-new">
+        <mat-icon>add</mat-icon> {{ ts.t('devis.add') }}
+      </a>
+    </div>
+  </div>
+
+  <!-- KPI Summary Cards -->
+  <div class="summary-cards">
+    <div class="summary-card" matTooltip="Nombre total de devis créés">
+      <div class="summary-icon icon-indigo">
+        <mat-icon>request_quote</mat-icon>
+      </div>
+      <div class="summary-info">
+        <span class="summary-value">{{ dataSource.data.length }}</span>
+        <span class="summary-label">Total devis</span>
+      </div>
+    </div>
+    <div class="summary-card" matTooltip="Devis en cours de rédaction">
+      <div class="summary-icon icon-grey">
+        <mat-icon>edit_note</mat-icon>
+      </div>
+      <div class="summary-info">
+        <span class="summary-value">{{ getBrouillonCount() }}</span>
+        <span class="summary-label">Brouillons</span>
+      </div>
+    </div>
+    <div class="summary-card" matTooltip="Devis envoyés au client">
+      <div class="summary-icon icon-blue">
+        <mat-icon>send</mat-icon>
+      </div>
+      <div class="summary-info">
+        <span class="summary-value">{{ getEnvoyeCount() }}</span>
+        <span class="summary-label">Envoyés</span>
+      </div>
+    </div>
+    <div class="summary-card" matTooltip="Devis acceptés par le client">
+      <div class="summary-icon icon-green">
+        <mat-icon>check_circle</mat-icon>
+      </div>
+      <div class="summary-info">
+        <span class="summary-value">{{ getAccepteCount() }}</span>
+        <span class="summary-label">Acceptés</span>
+      </div>
+    </div>
+    <div class="summary-card" matTooltip="Montant total des devis">
+      <div class="summary-icon icon-purple">
+        <mat-icon>account_balance_wallet</mat-icon>
+      </div>
+      <div class="summary-info">
+        <span class="summary-value">{{ getMontantTotal() | fcfa }}</span>
+        <span class="summary-label">Montant total</span>
+      </div>
+    </div>
+  </div>
+
+  <mat-card class="table-card">
+    <div class="table-toolbar">
+      <mat-form-field appearance="outline" class="search-field">
+        <mat-icon matPrefix>search</mat-icon>
+        <mat-label>Rechercher un devis</mat-label>
+        <input matInput [(ngModel)]="searchValue" (ngModelChange)="applyFilter()"
+               placeholder="Référence, client, statut...">
+        @if (searchValue) {
+          <button matSuffix mat-icon-button (click)="searchValue = ''; applyFilter()">
+            <mat-icon>close</mat-icon>
+          </button>
+        }
+      </mat-form-field>
+      <span class="toolbar-spacer"></span>
+      <span class="result-count">
+        <mat-icon>filter_list</mat-icon>
+        {{ dataSource.filteredData.length }} devis
+      </span>
+    </div>
+
+    <div class="table-responsive">
+      <table mat-table [dataSource]="dataSource" matSort class="full-width devis-table">
+        <ng-container matColumnDef="reference">
+          <th mat-header-cell *matHeaderCellDef mat-sort-header matTooltip="Numéro unique auto-généré (DEV-ANNÉE-N)">Référence</th>
+          <td mat-cell *matCellDef="let d">
+            <a [routerLink]="['/devis', d.id]" class="ref-link">
+              <code class="ref-code">{{ d.reference }}</code>
+            </a>
+          </td>
+        </ng-container>
+
+        <ng-container matColumnDef="clientNom">
+          <th mat-header-cell *matHeaderCellDef mat-sort-header matTooltip="Client associé au devis">Client</th>
+          <td mat-cell *matCellDef="let d">
+            <span class="client-name">{{ d.clientNom || '-' }}</span>
+          </td>
+        </ng-container>
+
+        <ng-container matColumnDef="montantTotal">
+          <th mat-header-cell *matHeaderCellDef mat-sort-header matTooltip="Montant total du devis">Montant</th>
+          <td mat-cell *matCellDef="let d">
+            <span class="montant-value">{{ d.montantTotal | fcfa }}</span>
+          </td>
+        </ng-container>
+
+        <ng-container matColumnDef="statut">
+          <th mat-header-cell *matHeaderCellDef mat-sort-header matTooltip="État du devis">Statut</th>
+          <td mat-cell *matCellDef="let d">
+            <span [class]="getStatutBadge(d.statut).cssClass" [matTooltip]="getStatutBadge(d.statut).tooltip">
+              <mat-icon class="status-icon">{{ getStatutBadge(d.statut).icon }}</mat-icon>
+              {{ getStatutBadge(d.statut).label }}
+            </span>
+          </td>
+        </ng-container>
+
+        <ng-container matColumnDef="dateDevis">
+          <th mat-header-cell *matHeaderCellDef mat-sort-header matTooltip="Date de création du devis">Date</th>
+          <td mat-cell *matCellDef="let d">
+            <span class="date-value">{{ d.dateDevis | date:'dd/MM/yyyy' }}</span>
+          </td>
+        </ng-container>
+
+        <ng-container matColumnDef="dateValidite">
+          <th mat-header-cell *matHeaderCellDef mat-sort-header matTooltip="Date de validité du devis">Validité</th>
+          <td mat-cell *matCellDef="let d">
+            <span class="date-value">{{ d.dateValidite ? (d.dateValidite | date:'dd/MM/yyyy') : '-' }}</span>
+          </td>
+        </ng-container>
+
+        <ng-container matColumnDef="actions">
+          <th mat-header-cell *matHeaderCellDef>Actions</th>
+          <td mat-cell *matCellDef="let d">
+            <div class="actions-cell">
+              <a mat-icon-button matTooltip="Voir le détail du devis" [routerLink]="['/devis', d.id]" class="action-btn action-view">
+                <mat-icon>visibility</mat-icon>
+              </a>
+              @if (d.statut === 'brouillon') {
+                <a mat-icon-button matTooltip="Modifier le devis" [routerLink]="['/devis', d.id, 'edit']" class="action-btn action-edit">
+                  <mat-icon>edit</mat-icon>
+                </a>
+              }
+            </div>
+          </td>
+        </ng-container>
+
+        <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+        <tr mat-row *matRowDef="let row; columns: displayedColumns;" class="devis-row"></tr>
+      </table>
+    </div>
+
+    @if (!loading && dataSource.filteredData.length === 0) {
+      <div class="empty-state">
+        <mat-icon>request_quote</mat-icon>
+        <h3>Aucun devis trouvé</h3>
+        <p>{{ searchValue ? 'Aucun résultat pour "' + searchValue + '"' : 'Commencez par créer un devis.' }}</p>
+        @if (!searchValue) {
+          <a mat-flat-button class="btn-new empty-state-action" routerLink="/devis/new">
+            <mat-icon>add</mat-icon> Créer un devis
+          </a>
+        }
+      </div>
+    }
+
+    <mat-paginator [pageSizeOptions]="[10, 25, 50]" showFirstLastButtons />
+  </mat-card>
+</div>

@@ -1,0 +1,285 @@
+<div class="facture-detail-page">
+  <!-- Header -->
+  <div class="page-header">
+    <div class="page-header-left">
+      <button mat-icon-button routerLink="/factures" matTooltip="Retour à la liste des factures" class="back-btn">
+        <mat-icon>arrow_back</mat-icon>
+      </button>
+      <mat-icon class="page-icon">receipt_long</mat-icon>
+      @if (facture) {
+        <div>
+          <h1>Facture {{ facture.reference }}</h1>
+          <p class="page-subtitle">Créée le {{ facture.dateFacture | date:'dd/MM/yyyy à HH:mm' }}</p>
+        </div>
+        <span class="statut-badge" [ngClass]="getStatutClass(facture.statut)" [matTooltip]="getStatutTooltip(facture.statut)">
+          <mat-icon class="statut-icon">{{ getStatutIcon(facture.statut) }}</mat-icon>
+          {{ getStatutLabel(facture.statut) }}
+        </span>
+      }
+    </div>
+    @if (facture) {
+      <div class="page-header-actions">
+        <button mat-stroked-button (click)="printFacture()" matTooltip="Imprimer la fiche de facture avec le logo" class="btn-print">
+          <mat-icon>print</mat-icon> Imprimer
+        </button>
+        @if (facture.statut === 'brouillon') {
+          <a mat-stroked-button [routerLink]="['/factures', facture.id, 'edit']" matTooltip="Modifier les lignes de cette facture" class="btn-edit">
+            <mat-icon>edit</mat-icon> Modifier
+          </a>
+          <button mat-flat-button (click)="valider()" [disabled]="actionLoading"
+                  matTooltip="Valider la facture — le stock sera déduit pour chaque produit" class="btn-validate">
+            <mat-icon>check_circle</mat-icon> Valider
+          </button>
+        }
+        @if (facture.statut === 'validee' || facture.statut === 'partielle') {
+          <button mat-flat-button (click)="ajouterReglement()" [disabled]="actionLoading"
+                  matTooltip="Enregistrer un règlement (paiement partiel ou total)" class="btn-pay">
+            <mat-icon>payments</mat-icon> Ajouter un règlement
+          </button>
+        }
+        @if (facture.statut !== 'annulee' && facture.statut !== 'payee') {
+          <button mat-stroked-button (click)="annuler()" [disabled]="actionLoading"
+                  matTooltip="Annuler la facture — le stock sera restauré si elle était validée" class="btn-cancel">
+            <mat-icon>cancel</mat-icon> Annuler
+          </button>
+        }
+      </div>
+    }
+  </div>
+
+  @if (loading) {
+    <mat-card class="loading-card">
+      <mat-icon>hourglass_empty</mat-icon>
+      <p>Chargement de la facture...</p>
+    </mat-card>
+  } @else if (facture) {
+    <!-- Info Cards Grid -->
+    <div class="info-grid">
+      <!-- Left: Details -->
+      <mat-card class="info-card">
+        <div class="card-header">
+          <mat-icon class="card-icon">info</mat-icon>
+          <h3>Informations</h3>
+        </div>
+        <div class="info-rows">
+          <div class="info-row">
+            <div class="info-icon-wrapper icon-blue">
+              <mat-icon>tag</mat-icon>
+            </div>
+            <div class="info-content">
+              <span class="info-label">Référence</span>
+              <span class="info-value ref-value">{{ facture.reference }}</span>
+            </div>
+          </div>
+          <div class="info-row">
+            <div class="info-icon-wrapper icon-purple">
+              <mat-icon>person</mat-icon>
+            </div>
+            <div class="info-content">
+              <span class="info-label">Client</span>
+              <span class="info-value">{{ facture.clientNom || 'Vente au comptoir' }}</span>
+            </div>
+          </div>
+          <div class="info-row">
+            <div class="info-icon-wrapper icon-green">
+              <mat-icon>calendar_today</mat-icon>
+            </div>
+            <div class="info-content">
+              <span class="info-label">Date de création</span>
+              <span class="info-value">{{ facture.dateFacture | date:'dd/MM/yyyy à HH:mm' }}</span>
+            </div>
+          </div>
+          <div class="info-row">
+            <div class="info-icon-wrapper icon-orange">
+              <mat-icon>person_outline</mat-icon>
+            </div>
+            <div class="info-content">
+              <span class="info-label">Créée par</span>
+              <span class="info-value">{{ facture.utilisateurNom || '-' }}</span>
+            </div>
+          </div>
+          @if (facture.notes) {
+            <div class="info-row">
+              <div class="info-icon-wrapper icon-gray">
+                <mat-icon>notes</mat-icon>
+              </div>
+              <div class="info-content">
+                <span class="info-label">Notes</span>
+                <span class="info-value notes-text">{{ facture.notes }}</span>
+              </div>
+            </div>
+          }
+        </div>
+      </mat-card>
+
+      <!-- Right: Amount + Status -->
+      <div class="side-cards">
+        <mat-card class="amount-card">
+          <div class="amount-label">Montant total</div>
+          <div class="amount-value">{{ facture.montantTotal | fcfa }}</div>
+          <div class="amount-lines">{{ facture.lignes?.length || 0 }} article(s)</div>
+        </mat-card>
+
+        <mat-card class="status-card" [ngClass]="'status-' + facture.statut">
+          <mat-icon class="status-big-icon">{{ getStatutIcon(facture.statut) }}</mat-icon>
+          <div class="status-info">
+            <span class="status-label">Statut</span>
+            <span class="status-text">{{ getStatutLabel(facture.statut) }}</span>
+            <span class="status-desc">{{ getStatutTooltip(facture.statut) }}</span>
+          </div>
+        </mat-card>
+      </div>
+    </div>
+
+    <!-- Lines Table -->
+    <mat-card class="lines-card">
+      <div class="card-header">
+        <mat-icon class="card-icon">shopping_cart</mat-icon>
+        <h3>Lignes de facture</h3>
+        <span class="lines-badge">{{ facture.lignes?.length || 0 }} ligne(s)</span>
+      </div>
+
+      @if (facture.lignes && facture.lignes.length > 0) {
+        <div class="table-responsive">
+          <table mat-table [dataSource]="facture.lignes" class="full-width lines-table">
+            <!-- # Column -->
+            <ng-container matColumnDef="index">
+              <th mat-header-cell *matHeaderCellDef>#</th>
+              <td mat-cell *matCellDef="let ligne; let i = index">
+                <span class="line-num">{{ i + 1 }}</span>
+              </td>
+            </ng-container>
+
+            <!-- Produit Column -->
+            <ng-container matColumnDef="produit">
+              <th mat-header-cell *matHeaderCellDef matTooltip="Nom du produit facturé">Produit</th>
+              <td mat-cell *matCellDef="let ligne">
+                <div class="product-cell">
+                  <div class="product-avatar">{{ ligne.produitNom?.charAt(0)?.toUpperCase() }}</div>
+                  <span class="product-name">{{ ligne.produitNom }}</span>
+                </div>
+              </td>
+            </ng-container>
+
+            <!-- Quantite Column -->
+            <ng-container matColumnDef="quantite">
+              <th mat-header-cell *matHeaderCellDef matTooltip="Nombre d'unités facturées">Quantité</th>
+              <td mat-cell *matCellDef="let ligne">
+                <span class="qty-badge">{{ ligne.quantite }}</span>
+              </td>
+            </ng-container>
+
+            <!-- Prix Unitaire Column -->
+            <ng-container matColumnDef="prixUnitaire">
+              <th mat-header-cell *matHeaderCellDef matTooltip="Prix de vente par unité en FCFA">Prix unitaire</th>
+              <td mat-cell *matCellDef="let ligne">
+                <span class="price-val">{{ ligne.prixUnitaire | fcfa }}</span>
+              </td>
+            </ng-container>
+
+            <!-- Montant Column -->
+            <ng-container matColumnDef="montantLigne">
+              <th mat-header-cell *matHeaderCellDef matTooltip="Montant total de la ligne (quantité × prix unitaire)">Montant</th>
+              <td mat-cell *matCellDef="let ligne">
+                <span class="montant-val">{{ ligne.montantLigne | fcfa }}</span>
+              </td>
+            </ng-container>
+
+            <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+            <tr mat-row *matRowDef="let row; columns: displayedColumns;" class="line-row"></tr>
+          </table>
+        </div>
+
+        <div class="total-bar">
+          <div class="total-bar-left">
+            <span>{{ facture.lignes.length }} article(s) · {{ getTotalQuantite() }} unité(s)</span>
+          </div>
+          <div class="total-bar-right">
+            <span class="total-label">TOTAL</span>
+            <span class="total-amount">{{ facture.montantTotal | fcfa }}</span>
+          </div>
+        </div>
+      } @else {
+        <div class="empty-lines">
+          <mat-icon>receipt</mat-icon>
+          <h4>Aucune ligne</h4>
+          <p>Cette facture ne contient aucune ligne de produit.</p>
+        </div>
+      }
+    </mat-card>
+
+    <!-- Reglements Section -->
+    @if (facture.statut !== 'brouillon') {
+      <mat-card class="lines-card reglements-card">
+        <div class="card-header">
+          <mat-icon class="card-icon">payments</mat-icon>
+          <h3>Règlements</h3>
+          <span class="lines-badge">{{ reglements.length }} règlement(s)</span>
+        </div>
+
+        <!-- Payment progress bar -->
+        <div class="payment-progress-section">
+          <div class="payment-progress-header">
+            <span class="payment-progress-label">Progression du paiement</span>
+            <span class="payment-progress-amounts">
+              {{ facture.montantPaye || 0 | fcfa }} / {{ facture.montantTotal | fcfa }}
+            </span>
+          </div>
+          <mat-progress-bar mode="determinate" [value]="getPaymentProgress()"
+            [color]="getPaymentProgress() >= 100 ? 'primary' : 'accent'"></mat-progress-bar>
+          <div class="payment-progress-footer">
+            <span class="payment-pct">{{ getPaymentProgress() }}% payé</span>
+            @if ((facture.resteAPayer || 0) > 0) {
+              <span class="payment-reste">Reste : {{ facture.resteAPayer | fcfa }}</span>
+            }
+          </div>
+        </div>
+
+        @if (reglements.length > 0) {
+          <div class="reglements-list">
+            @for (r of reglements; track r.id) {
+              <div class="reglement-item">
+                <div class="reglement-icon-wrapper">
+                  <mat-icon>{{ getModePaiementIcon(r.modePaiement) }}</mat-icon>
+                </div>
+                <div class="reglement-info">
+                  <div class="reglement-main">
+                    <span class="reglement-montant">{{ r.montant | fcfa }}</span>
+                    <span class="reglement-mode">{{ getModePaiementLabel(r.modePaiement) }}</span>
+                  </div>
+                  <div class="reglement-meta">
+                    {{ r.dateReglement | date:'dd/MM/yyyy à HH:mm' }}
+                    @if (r.reference) { · Réf: {{ r.reference }} }
+                    · par {{ r.utilisateurNom }}
+                  </div>
+                  @if (r.notes) {
+                    <div class="reglement-notes">{{ r.notes }}</div>
+                  }
+                </div>
+                @if (facture.statut !== 'annulee') {
+                  <button mat-icon-button class="reglement-delete-btn" (click)="supprimerReglement(r.id)"
+                          matTooltip="Supprimer ce règlement" [disabled]="actionLoading">
+                    <mat-icon>delete_outline</mat-icon>
+                  </button>
+                }
+              </div>
+            }
+          </div>
+        } @else {
+          <div class="empty-reglements">
+            <mat-icon>payments</mat-icon>
+            <p>Aucun règlement enregistré</p>
+          </div>
+        }
+
+        @if (facture.statut === 'validee' || facture.statut === 'partielle') {
+          <div class="reglement-action">
+            <button mat-stroked-button class="btn-add-reglement" (click)="ajouterReglement()" [disabled]="actionLoading">
+              <mat-icon>add</mat-icon> Ajouter un règlement
+            </button>
+          </div>
+        }
+      </mat-card>
+    }
+  }
+</div>

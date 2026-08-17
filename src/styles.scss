@@ -1,0 +1,866 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+
+// ==========================================
+// Design System Variables
+// ==========================================
+:root {
+  // Primary palette
+  --primary: #667eea;
+  --primary-dark: #5a67d8;
+  --primary-light: rgba(102, 126, 234, 0.1);
+  --secondary: #764ba2;
+
+  // Semantic colors
+  --success: #38a169;
+  --success-bg: #c6f6d5;
+  --success-text: #276749;
+  --danger: #e53e3e;
+  --danger-bg: #fed7d7;
+  --danger-text: #9b2c2c;
+  --warning: #d69e2e;
+  --warning-bg: #fefcbf;
+  --warning-text: #975a16;
+  --info: #3182ce;
+  --info-bg: #bee3f8;
+  --info-text: #2a4365;
+
+  // Neutral palette
+  --bg-page: #f5f7fa;
+  --bg-card: #ffffff;
+  --border: #e8ecf1;
+  --text-primary: #1a1a2e;
+  --text-secondary: #6b7280;
+  --text-muted: #9ca3af;
+
+  // Shadows
+  --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.04);
+  --shadow-md: 0 2px 8px rgba(0, 0, 0, 0.06);
+  --shadow-lg: 0 6px 24px rgba(0, 0, 0, 0.1);
+  --shadow-xl: 0 12px 36px rgba(0, 0, 0, 0.14);
+
+  // Border radius
+  --radius-sm: 6px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+  --radius-xl: 16px;
+  --radius-full: 50%;
+
+  // Transitions
+  --transition-fast: all 0.15s ease;
+  --transition-base: all 0.2s ease;
+  --transition-slow: all 0.3s ease;
+
+  // Sidebar
+  --sidebar-width: 260px;
+  --sidebar-collapsed-width: 72px;
+}
+
+// ==========================================
+// Dark Mode Theme
+// ==========================================
+:root[data-theme="dark"] {
+  --primary: #818cf8;
+  --primary-dark: #6366f1;
+  --primary-light: rgba(129, 140, 248, 0.15);
+  --secondary: #a78bfa;
+
+  --success: #4ade80;
+  --success-bg: rgba(74, 222, 128, 0.15);
+  --success-text: #86efac;
+  --danger: #f87171;
+  --danger-bg: rgba(248, 113, 113, 0.15);
+  --danger-text: #fca5a5;
+  --warning: #fbbf24;
+  --warning-bg: rgba(251, 191, 36, 0.15);
+  --warning-text: #fde68a;
+  --info: #60a5fa;
+  --info-bg: rgba(96, 165, 250, 0.15);
+  --info-text: #93c5fd;
+
+  --bg-page: #0f172a;
+  --bg-card: #1e293b;
+  --border: #334155;
+  --text-primary: #f1f5f9;
+  --text-secondary: #94a3b8;
+  --text-muted: #64748b;
+
+  --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.3);
+  --shadow-md: 0 2px 8px rgba(0, 0, 0, 0.4);
+  --shadow-lg: 0 6px 24px rgba(0, 0, 0, 0.5);
+  --shadow-xl: 0 12px 36px rgba(0, 0, 0, 0.6);
+}
+
+html, body {
+  height: 100%;
+  margin: 0;
+  font-family: 'Inter', 'Roboto', sans-serif;
+  background-color: var(--bg-page);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+// ==========================================
+// Global Layout
+// ==========================================
+.main-content {
+  margin-left: var(--sidebar-width);
+  min-height: 100vh;
+  padding: 32px;
+  background-color: var(--bg-page);
+  transition: margin-left 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.main-content.sidebar-collapsed {
+  margin-left: var(--sidebar-collapsed-width);
+}
+
+.main-content.no-sidebar {
+  margin-left: 0;
+  padding: 0;
+  background: #0f172a;
+}
+
+// ==========================================
+// Animations
+// ==========================================
+@keyframes fadeInUp {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.4; }
+}
+
+@keyframes shimmer {
+  0% { background-position: -200% 0; }
+  100% { background-position: 200% 0; }
+}
+
+.dashboard-page,
+.produit-list-page,
+.mouvement-page,
+.utilisateur-page,
+.alertes-page,
+.reappro-page,
+.rapports-page {
+  animation: fadeInUp 0.35s ease-out;
+}
+
+// ==========================================
+// Skeleton Loading
+// ==========================================
+.skeleton {
+  background: linear-gradient(90deg, #e8ecf1 25%, #f0f3f7 50%, #e8ecf1 75%);
+  background-size: 200% 100%;
+  animation: shimmer 1.5s ease-in-out infinite;
+  border-radius: var(--radius-md);
+  min-height: 16px;
+
+  &.skeleton-text {
+    height: 14px;
+    width: 60%;
+    margin: 8px 0;
+  }
+
+  &.skeleton-title {
+    height: 24px;
+    width: 40%;
+    margin: 8px 0;
+  }
+
+  &.skeleton-card {
+    height: 100px;
+    width: 100%;
+    border-radius: var(--radius-lg);
+  }
+
+  &.skeleton-table-row {
+    height: 48px;
+    width: 100%;
+    margin: 4px 0;
+  }
+}
+
+// ==========================================
+// Text Utility Classes
+// ==========================================
+.text-success { color: var(--success) !important; }
+.text-danger { color: var(--danger) !important; }
+.text-warning { color: var(--warning) !important; }
+.text-info { color: var(--info) !important; }
+.text-muted { color: var(--text-muted) !important; }
+
+// ==========================================
+// Badge Styles
+// ==========================================
+.badge {
+  display: inline-block;
+  padding: 4px 12px;
+  border-radius: 12px;
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+  transition: var(--transition-fast);
+
+  &.badge-success { background: var(--success-bg); color: var(--success-text); }
+  &.badge-danger { background: var(--danger-bg); color: var(--danger-text); }
+  &.badge-warning { background: var(--warning-bg); color: var(--warning-text); }
+  &.badge-info { background: var(--info-bg); color: var(--info-text); }
+  &.badge-secondary { background: #e2e3e5; color: #383d41; }
+}
+
+// ==========================================
+// Tables
+// ==========================================
+.mat-mdc-table {
+  width: 100%;
+}
+
+.mat-mdc-header-cell {
+  font-weight: 600;
+  color: var(--text-secondary);
+  font-size: 13px;
+}
+
+.mat-mdc-cell {
+  font-size: 14px;
+  color: var(--text-primary);
+}
+
+.mat-mdc-row {
+  transition: var(--transition-fast);
+
+  &:hover {
+    background-color: var(--primary-light);
+  }
+}
+
+// ==========================================
+// Table Toolbar (Search + Filters + Actions)
+// ==========================================
+.table-toolbar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 16px;
+  flex-wrap: wrap;
+
+  .search-field {
+    flex: 1;
+    min-width: 200px;
+    max-width: 360px;
+
+    .mat-mdc-form-field-subscript-wrapper {
+      display: none;
+    }
+  }
+
+  .toolbar-filters {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .toolbar-spacer {
+    flex: 1;
+  }
+
+  .toolbar-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+}
+
+// ==========================================
+// Cards
+// ==========================================
+.mat-mdc-card {
+  border-radius: var(--radius-lg) !important;
+  box-shadow: var(--shadow-md) !important;
+  border: 1px solid var(--border);
+  transition: var(--transition-base);
+}
+
+// ==========================================
+// Page Headers
+// ==========================================
+.page-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 24px;
+  animation: fadeInUp 0.3s ease-out;
+
+  h1 {
+    font-size: 24px;
+    font-weight: 700;
+    color: var(--text-primary);
+    margin: 0;
+  }
+}
+
+// ==========================================
+// Stat Cards (Secondary KPIs)
+// ==========================================
+.stat-card {
+  border-radius: var(--radius-lg);
+  padding: 20px;
+  background: var(--bg-card);
+  box-shadow: var(--shadow-md);
+  border: 1px solid var(--border);
+  transition: var(--transition-base);
+
+  &:hover {
+    box-shadow: var(--shadow-lg);
+  }
+}
+
+// ==========================================
+// Full Width Utility
+// ==========================================
+.full-width {
+  width: 100%;
+}
+
+// ==========================================
+// Empty State
+// ==========================================
+.empty-state {
+  text-align: center;
+  padding: 60px 32px;
+  color: var(--text-muted);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+
+  mat-icon {
+    font-size: 64px;
+    width: 64px;
+    height: 64px;
+    margin-bottom: 16px;
+    color: #d1d5db;
+  }
+
+  h3 {
+    font-size: 17px;
+    font-weight: 600;
+    color: var(--text-secondary);
+    margin: 0 0 8px;
+  }
+
+  p {
+    font-size: 15px;
+    margin: 0 0 20px;
+    max-width: 360px;
+    line-height: 1.5;
+  }
+
+  .empty-state-action {
+    margin-top: 8px;
+  }
+}
+
+// ==========================================
+// Dialog Styling
+// ==========================================
+.mat-mdc-dialog-surface {
+  padding: 0 !important;
+}
+
+.mat-mdc-dialog-content {
+  max-height: 65vh !important;
+}
+
+// ==========================================
+// Form Fields
+// ==========================================
+.mat-mdc-form-field {
+  width: 100%;
+}
+
+.mat-mdc-floating-label {
+  color: var(--text-secondary) !important;
+}
+
+.mdc-text-field--outlined .mdc-notched-outline__leading,
+.mdc-text-field--outlined .mdc-notched-outline__notch,
+.mdc-text-field--outlined .mdc-notched-outline__trailing {
+  border-color: var(--border) !important;
+}
+
+.mdc-text-field--outlined:hover .mdc-notched-outline__leading,
+.mdc-text-field--outlined:hover .mdc-notched-outline__notch,
+.mdc-text-field--outlined:hover .mdc-notched-outline__trailing {
+  border-color: var(--text-muted) !important;
+}
+
+// ==========================================
+// Scrollbar Styling
+// ==========================================
+::-webkit-scrollbar {
+  width: 8px;
+}
+::-webkit-scrollbar-track {
+  background: #f1f1f1;
+}
+::-webkit-scrollbar-thumb {
+  background: #c1c1c1;
+  border-radius: 4px;
+}
+
+// ==========================================
+// Responsive: Tables
+// ==========================================
+.table-responsive {
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+// ==========================================
+// Responsive: Dialogs
+// ==========================================
+@media (max-width: 600px) {
+  .mat-mdc-dialog-container .mat-mdc-dialog-surface {
+    max-width: 95vw !important;
+    margin: 0 auto;
+  }
+
+  .cdk-overlay-pane.mat-mdc-dialog-panel {
+    max-width: 95vw !important;
+  }
+}
+
+// ==========================================
+// Responsive: Mobile Layout
+// ==========================================
+@media (max-width: 768px) {
+  .main-content {
+    margin-left: 0 !important;
+    padding: 16px;
+  }
+
+  .page-header {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 12px;
+  }
+
+  .table-toolbar {
+    flex-direction: column;
+    align-items: stretch;
+
+    .search-field {
+      max-width: 100%;
+    }
+  }
+
+  .mat-mdc-table {
+    display: block;
+    overflow-x: auto;
+  }
+}
+
+// ==========================================
+// Paginator Styling
+// ==========================================
+.mat-mdc-paginator {
+  border-top: 1px solid var(--border);
+  background: transparent !important;
+}
+
+// ==========================================
+// Dark Mode Material Overrides
+// ==========================================
+:root[data-theme="dark"] {
+  .mat-mdc-card {
+    background-color: var(--bg-card) !important;
+    color: var(--text-primary) !important;
+  }
+
+  .mat-mdc-table {
+    background-color: var(--bg-card) !important;
+  }
+
+  .mat-mdc-header-row {
+    background-color: rgba(255, 255, 255, 0.03) !important;
+  }
+
+  .mat-mdc-row:hover {
+    background-color: rgba(255, 255, 255, 0.05) !important;
+  }
+
+  .mat-mdc-paginator {
+    color: var(--text-secondary) !important;
+    background-color: transparent !important;
+  }
+
+  .mat-mdc-form-field .mdc-text-field {
+    background-color: transparent !important;
+  }
+
+  .mat-mdc-input-element,
+  .mat-mdc-select-value {
+    color: var(--text-primary) !important;
+  }
+
+  .mat-mdc-dialog-surface {
+    background-color: var(--bg-card) !important;
+    color: var(--text-primary) !important;
+  }
+
+  .mat-mdc-select-panel {
+    background-color: var(--bg-card) !important;
+  }
+
+  .mat-mdc-option {
+    color: var(--text-primary) !important;
+  }
+
+  .mat-mdc-menu-panel {
+    background-color: var(--bg-card) !important;
+  }
+
+  .skeleton {
+    background: linear-gradient(90deg, #334155 25%, #475569 50%, #334155 75%);
+    background-size: 200% 100%;
+  }
+
+  .badge-secondary {
+    background: #475569 !important;
+    color: #cbd5e1 !important;
+  }
+
+  ::-webkit-scrollbar-track {
+    background: #1e293b;
+  }
+
+  ::-webkit-scrollbar-thumb {
+    background: #475569;
+  }
+
+  .empty-state mat-icon {
+    color: #475569 !important;
+  }
+}
+
+// ==========================================
+// Print Header & Footer (hidden on screen)
+// ==========================================
+.print-header,
+.print-header-line,
+.print-footer {
+  display: none;
+}
+
+// ==========================================
+// Print Styles
+// ==========================================
+@media print {
+  // ---- Page Setup ----
+  @page {
+    size: A4;
+    margin: 15mm 12mm 20mm 12mm;
+  }
+
+  // ---- Hide screen-only elements ----
+  .sidebar-container,
+  .hamburger-btn,
+  .sidebar-overlay,
+  .mat-mdc-paginator,
+  .table-toolbar,
+  .page-header-actions,
+  .toolbar-actions,
+  .quick-actions,
+  .alert-banner,
+  .info-banner,
+  .user-section,
+  .logout-btn,
+  .period-controls,
+  .mini-charts-grid,
+  .charts-grid,
+  .actions-grid,
+  .empty-state-action,
+  .category-filter,
+  .search-field,
+  .mat-mdc-slide-toggle,
+  app-toast-container,
+  app-global-search,
+  button:not(.print-keep),
+  mat-paginator {
+    display: none !important;
+  }
+
+  // ---- Base ----
+  body, html {
+    background: white !important;
+    color: black !important;
+    font-family: 'Inter', Arial, sans-serif !important;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+
+  .main-content {
+    margin-left: 0 !important;
+    padding: 0 !important;
+    padding-top: 8px !important;
+    background: white !important;
+  }
+
+  // ---- Print Header ----
+  .print-header {
+    display: flex !important;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 0 10px 0;
+    gap: 16px;
+  }
+
+  .print-header-left {
+    flex-shrink: 0;
+  }
+
+  .print-logo {
+    width: 70px;
+    height: 70px;
+    object-fit: contain;
+    border-radius: 8px;
+  }
+
+  .print-header-center {
+    flex: 1;
+    text-align: center;
+  }
+
+  .print-company-name {
+    font-size: 20px !important;
+    font-weight: 800 !important;
+    color: #1a1a2e !important;
+    letter-spacing: 1.5px;
+    margin: 0 !important;
+    text-transform: uppercase;
+  }
+
+  .print-slogan {
+    font-size: 11px !important;
+    color: #b8860b !important;
+    font-style: italic;
+    margin: 2px 0 0 0 !important;
+    letter-spacing: 0.5px;
+  }
+
+  .print-header-right {
+    flex-shrink: 0;
+    text-align: right;
+  }
+
+  .print-date {
+    font-size: 11px !important;
+    color: #555 !important;
+    margin: 0 !important;
+  }
+
+  .print-header-line {
+    display: block !important;
+    height: 3px;
+    background: linear-gradient(90deg, #b8860b, #d4a843, #b8860b) !important;
+    border: none;
+    margin: 0 0 12px 0;
+    border-radius: 2px;
+  }
+
+  // ---- Print Footer ----
+  .print-footer {
+    display: block !important;
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    padding: 0 12mm;
+  }
+
+  .print-footer-line {
+    height: 2px;
+    background: linear-gradient(90deg, #b8860b, #d4a843, #b8860b) !important;
+    border: none;
+    margin-bottom: 6px;
+    border-radius: 1px;
+  }
+
+  .print-footer-content {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 9px;
+    color: #666;
+    padding-bottom: 4px;
+  }
+
+  .print-footer-left {
+    font-weight: 600;
+    color: #1a1a2e;
+  }
+
+  .print-footer-center {
+    color: #888;
+  }
+
+  .print-footer-right {
+    color: #888;
+    font-style: italic;
+  }
+
+  // ---- Content Formatting ----
+  .page-header {
+    margin-bottom: 12px !important;
+
+    h1 {
+      color: #1a1a2e !important;
+      font-size: 18px !important;
+      font-weight: 700 !important;
+      margin: 0 !important;
+      border-bottom: 1px solid #eee;
+      padding-bottom: 6px;
+    }
+  }
+
+  .mat-mdc-card {
+    box-shadow: none !important;
+    border: 1px solid #ddd !important;
+    background: white !important;
+    margin-bottom: 12px !important;
+    break-inside: avoid;
+  }
+
+  .mat-mdc-table {
+    width: 100% !important;
+    background: white !important;
+    font-size: 11px !important;
+  }
+
+  .mat-mdc-header-cell {
+    color: #1a1a2e !important;
+    font-weight: 700 !important;
+    font-size: 10px !important;
+    text-transform: uppercase !important;
+    letter-spacing: 0.5px !important;
+    background: #f8f9fa !important;
+    border-bottom: 2px solid #b8860b !important;
+    padding: 8px 12px !important;
+  }
+
+  .mat-mdc-cell {
+    color: #000 !important;
+    font-size: 11px !important;
+    padding: 6px 12px !important;
+    border-bottom: 1px solid #eee !important;
+  }
+
+  .mat-mdc-row:nth-child(even) {
+    background: #fafafa !important;
+  }
+
+  // ---- KPI Cards for print ----
+  .kpi-grid {
+    display: grid !important;
+    grid-template-columns: repeat(4, 1fr) !important;
+    gap: 8px !important;
+    margin-bottom: 12px !important;
+  }
+
+  .secondary-kpi-grid {
+    display: grid !important;
+    grid-template-columns: repeat(3, 1fr) !important;
+    gap: 8px !important;
+    margin-bottom: 12px !important;
+  }
+
+  .stat-card {
+    border: 1px solid #ddd !important;
+    border-radius: 6px !important;
+    padding: 10px !important;
+  }
+
+  // ---- Badges ----
+  .badge {
+    padding: 2px 8px !important;
+    border-radius: 10px !important;
+    font-size: 10px !important;
+    font-weight: 600 !important;
+  }
+
+  .badge-success {
+    background: #dcfce7 !important;
+    color: #166534 !important;
+  }
+
+  .badge-danger {
+    background: #fef2f2 !important;
+    color: #991b1b !important;
+  }
+
+  .badge-warning {
+    background: #fefce8 !important;
+    color: #854d0e !important;
+  }
+
+  .badge-info {
+    background: #eff6ff !important;
+    color: #1e40af !important;
+  }
+
+  // ---- SKU code ----
+  .sku-code {
+    background: #f3f4f6 !important;
+    padding: 1px 4px !important;
+    font-size: 9px !important;
+  }
+
+  // ---- Facture detail ----
+  .facture-info-grid,
+  .info-grid {
+    break-inside: avoid;
+  }
+
+  // ---- Prevent orphans ----
+  h1, h2, h3 {
+    break-after: avoid;
+  }
+
+  table {
+    break-inside: auto;
+  }
+
+  tr {
+    break-inside: avoid;
+  }
+
+  // ---- Charts: hide in print unless needed ----
+  canvas {
+    max-height: 250px !important;
+  }
+
+  // ---- Actions column: hide in print ----
+  .actions-cell,
+  [matcolumndef="actions"] {
+    display: none !important;
+  }
+
+  // ---- Result count ----
+  .result-count {
+    display: block !important;
+    font-size: 11px !important;
+    color: #666 !important;
+    margin-bottom: 8px !important;
+  }
+}

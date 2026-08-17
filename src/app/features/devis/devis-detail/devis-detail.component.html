@@ -1,0 +1,203 @@
+<div class="devis-detail-page">
+  <div class="page-header">
+    <div class="page-header-left">
+      <button mat-icon-button routerLink="/devis" matTooltip="Retour à la liste des devis" class="back-btn">
+        <mat-icon>arrow_back</mat-icon>
+      </button>
+      <mat-icon class="page-icon">request_quote</mat-icon>
+      @if (devis) {
+        <div>
+          <h1>Devis {{ devis.reference }}</h1>
+          <p class="page-subtitle">Créé le {{ devis.dateDevis | date:'dd/MM/yyyy à HH:mm' }}</p>
+        </div>
+        <span class="statut-badge" [ngClass]="getStatutClass(devis.statut)" [matTooltip]="getStatutTooltip(devis.statut)">
+          <mat-icon class="statut-icon">{{ getStatutIcon(devis.statut) }}</mat-icon>
+          {{ getStatutLabel(devis.statut) }}
+        </span>
+      }
+    </div>
+    @if (devis) {
+      <div class="page-header-actions">
+        <button mat-stroked-button (click)="printDevis()" matTooltip="Imprimer le devis" class="btn-print">
+          <mat-icon>print</mat-icon> Imprimer
+        </button>
+        @if (devis.statut === 'brouillon') {
+          <a mat-stroked-button [routerLink]="['/devis', devis.id, 'edit']" matTooltip="Modifier le devis" class="btn-edit">
+            <mat-icon>edit</mat-icon> Modifier
+          </a>
+          <button mat-flat-button (click)="envoyer()" [disabled]="actionLoading"
+                  matTooltip="Marquer comme envoyé au client" class="btn-send">
+            <mat-icon>send</mat-icon> Envoyer
+          </button>
+        }
+        @if (devis.statut === 'envoye') {
+          <button mat-flat-button (click)="accepter()" [disabled]="actionLoading"
+                  matTooltip="Marquer comme accepté" class="btn-validate">
+            <mat-icon>check_circle</mat-icon> Accepter
+          </button>
+          <button mat-stroked-button (click)="refuser()" [disabled]="actionLoading"
+                  matTooltip="Marquer comme refusé" class="btn-cancel">
+            <mat-icon>cancel</mat-icon> Refuser
+          </button>
+        }
+        @if (devis.statut === 'accepte' && !devis.factureGenereeId) {
+          <button mat-flat-button (click)="convertirEnFacture()" [disabled]="actionLoading"
+                  matTooltip="Convertir ce devis en facture" class="btn-convert">
+            <mat-icon>receipt_long</mat-icon> Convertir en Facture
+          </button>
+        }
+        @if (devis.statut !== 'annule' && devis.statut !== 'refuse') {
+          <button mat-stroked-button (click)="annuler()" [disabled]="actionLoading"
+                  matTooltip="Annuler le devis" class="btn-cancel">
+            <mat-icon>block</mat-icon> Annuler
+          </button>
+        }
+      </div>
+    }
+  </div>
+
+  @if (loading) {
+    <mat-card class="loading-card">
+      <mat-icon>hourglass_empty</mat-icon>
+      <p>Chargement du devis...</p>
+    </mat-card>
+  } @else if (devis) {
+    <div class="info-grid">
+      <mat-card class="info-card">
+        <div class="card-header">
+          <mat-icon class="card-icon">info</mat-icon>
+          <h3>Informations</h3>
+        </div>
+        <div class="info-rows">
+          <div class="info-row">
+            <div class="info-icon-wrapper icon-blue"><mat-icon>tag</mat-icon></div>
+            <div class="info-content">
+              <span class="info-label">Référence</span>
+              <span class="info-value ref-value">{{ devis.reference }}</span>
+            </div>
+          </div>
+          <div class="info-row">
+            <div class="info-icon-wrapper icon-purple"><mat-icon>person</mat-icon></div>
+            <div class="info-content">
+              <span class="info-label">Client</span>
+              <span class="info-value">{{ devis.clientNom || 'Non spécifié' }}</span>
+            </div>
+          </div>
+          <div class="info-row">
+            <div class="info-icon-wrapper icon-green"><mat-icon>calendar_today</mat-icon></div>
+            <div class="info-content">
+              <span class="info-label">Date de création</span>
+              <span class="info-value">{{ devis.dateDevis | date:'dd/MM/yyyy à HH:mm' }}</span>
+            </div>
+          </div>
+          @if (devis.dateValidite) {
+            <div class="info-row">
+              <div class="info-icon-wrapper icon-orange"><mat-icon>event</mat-icon></div>
+              <div class="info-content">
+                <span class="info-label">Date de validité</span>
+                <span class="info-value">{{ devis.dateValidite | date:'dd/MM/yyyy' }}</span>
+              </div>
+            </div>
+          }
+          <div class="info-row">
+            <div class="info-icon-wrapper icon-orange"><mat-icon>person_outline</mat-icon></div>
+            <div class="info-content">
+              <span class="info-label">Créé par</span>
+              <span class="info-value">{{ devis.utilisateurNom || '-' }}</span>
+            </div>
+          </div>
+          @if (devis.factureGenereeReference) {
+            <div class="info-row">
+              <div class="info-icon-wrapper icon-green"><mat-icon>receipt_long</mat-icon></div>
+              <div class="info-content">
+                <span class="info-label">Facture générée</span>
+                <a [routerLink]="['/factures', devis.factureGenereeId]" class="info-value ref-value">{{ devis.factureGenereeReference }}</a>
+              </div>
+            </div>
+          }
+          @if (devis.notes) {
+            <div class="info-row">
+              <div class="info-icon-wrapper icon-gray"><mat-icon>notes</mat-icon></div>
+              <div class="info-content">
+                <span class="info-label">Notes</span>
+                <span class="info-value notes-text">{{ devis.notes }}</span>
+              </div>
+            </div>
+          }
+        </div>
+      </mat-card>
+
+      <div class="side-cards">
+        <mat-card class="amount-card">
+          <div class="amount-label">Montant total</div>
+          <div class="amount-value">{{ devis.montantTotal | fcfa }}</div>
+          <div class="amount-lines">{{ devis.lignes?.length || 0 }} article(s)</div>
+        </mat-card>
+
+        <mat-card class="status-card" [ngClass]="'status-' + devis.statut">
+          <mat-icon class="status-big-icon">{{ getStatutIcon(devis.statut) }}</mat-icon>
+          <div class="status-info">
+            <span class="status-label">Statut</span>
+            <span class="status-text">{{ getStatutLabel(devis.statut) }}</span>
+            <span class="status-desc">{{ getStatutTooltip(devis.statut) }}</span>
+          </div>
+        </mat-card>
+      </div>
+    </div>
+
+    <mat-card class="lines-card">
+      <div class="card-header">
+        <mat-icon class="card-icon">shopping_cart</mat-icon>
+        <h3>Lignes du devis</h3>
+        <span class="lines-badge">{{ devis.lignes?.length || 0 }} ligne(s)</span>
+      </div>
+
+      @if (devis.lignes && devis.lignes.length > 0) {
+        <div class="table-responsive">
+          <table mat-table [dataSource]="devis.lignes" class="full-width lines-table">
+            <ng-container matColumnDef="index">
+              <th mat-header-cell *matHeaderCellDef>#</th>
+              <td mat-cell *matCellDef="let ligne; let i = index"><span class="line-num">{{ i + 1 }}</span></td>
+            </ng-container>
+            <ng-container matColumnDef="produit">
+              <th mat-header-cell *matHeaderCellDef>Produit</th>
+              <td mat-cell *matCellDef="let ligne">
+                <div class="product-cell">
+                  <div class="product-avatar">{{ ligne.produitNom?.charAt(0)?.toUpperCase() }}</div>
+                  <span class="product-name">{{ ligne.produitNom }}</span>
+                </div>
+              </td>
+            </ng-container>
+            <ng-container matColumnDef="quantite">
+              <th mat-header-cell *matHeaderCellDef>Quantité</th>
+              <td mat-cell *matCellDef="let ligne"><span class="qty-badge">{{ ligne.quantite }}</span></td>
+            </ng-container>
+            <ng-container matColumnDef="prixUnitaire">
+              <th mat-header-cell *matHeaderCellDef>Prix unitaire</th>
+              <td mat-cell *matCellDef="let ligne"><span class="price-val">{{ ligne.prixUnitaire | fcfa }}</span></td>
+            </ng-container>
+            <ng-container matColumnDef="montantLigne">
+              <th mat-header-cell *matHeaderCellDef>Montant</th>
+              <td mat-cell *matCellDef="let ligne"><span class="montant-val">{{ ligne.montantLigne | fcfa }}</span></td>
+            </ng-container>
+            <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+            <tr mat-row *matRowDef="let row; columns: displayedColumns;" class="line-row"></tr>
+          </table>
+        </div>
+        <div class="total-bar">
+          <div class="total-bar-left"><span>{{ devis.lignes.length }} article(s) · {{ getTotalQuantite() }} unité(s)</span></div>
+          <div class="total-bar-right">
+            <span class="total-label">TOTAL</span>
+            <span class="total-amount">{{ devis.montantTotal | fcfa }}</span>
+          </div>
+        </div>
+      } @else {
+        <div class="empty-lines">
+          <mat-icon>receipt</mat-icon>
+          <h4>Aucune ligne</h4>
+          <p>Ce devis ne contient aucune ligne de produit.</p>
+        </div>
+      }
+    </mat-card>
+  }
+</div>

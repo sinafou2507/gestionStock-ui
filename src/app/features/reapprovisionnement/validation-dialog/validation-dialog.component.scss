@@ -1,0 +1,52 @@
+.demande-summary {
+  background-color: #f7fafc;
+  border-radius: 8px;
+  padding: 16px;
+  margin-bottom: 20px;
+  min-width: 400px;
+}
+
+.summary-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 6px 0;
+  border-bottom: 1px solid #e2e8f0;
+
+  &:last-child {
+    border-bottom: none;
+  }
+}
+
+.label {
+  font-size: 13px;
+  color: #718096;
+  font-weight: 500;
+}
+
+.value {
+  font-size: 14px;
+  color: #2d3748;
+  font-weight: 600;
+
+  &.highlight {
+    color: #667eea;
+    font-size: 16px;
+  }
+
+  &.stock-low {
+    color: #e53e3e;
+  }
+}
+
+.full-width {
+  width: 100%;
+}
+
+mat-dialog-actions {
+  button {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+}

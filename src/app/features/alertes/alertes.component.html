@@ -1,0 +1,219 @@
+<div class="alertes-page">
+  <div class="page-header">
+    <div class="page-header-left">
+      <mat-icon class="page-icon">notifications_active</mat-icon>
+      <div>
+        <h1>{{ ts.t('alertes.title') }}</h1>
+        <p class="page-subtitle">Surveillez les niveaux critiques de stock</p>
+      </div>
+    </div>
+    <div class="page-header-actions">
+      <button mat-stroked-button (click)="printList()" matTooltip="Imprimer la liste avec le logo MAHAMANE MULTI SERVICES" class="btn-print">
+        <mat-icon>print</mat-icon> Imprimer
+      </button>
+    </div>
+  </div>
+
+  <!-- KPI Summary Cards -->
+  <div class="summary-cards">
+    <div class="summary-card" matTooltip="Nombre de produits nécessitant une attention">
+      <div class="summary-icon icon-red">
+        <mat-icon>notifications_active</mat-icon>
+      </div>
+      <div class="summary-info">
+        <span class="summary-value">{{ dataSource.data.length }}</span>
+        <span class="summary-label">Total alertes</span>
+      </div>
+    </div>
+    <div class="summary-card" matTooltip="Produits avec un stock à zéro">
+      <div class="summary-icon icon-dark-red">
+        <mat-icon>error</mat-icon>
+      </div>
+      <div class="summary-info">
+        <span class="summary-value">{{ getRuptureCount() }}</span>
+        <span class="summary-label">Ruptures</span>
+      </div>
+    </div>
+    <div class="summary-card" matTooltip="Produits en dessous du seuil d'alerte mais pas à zéro">
+      <div class="summary-icon icon-orange">
+        <mat-icon>warning</mat-icon>
+      </div>
+      <div class="summary-info">
+        <span class="summary-value">{{ getStockBasCount() }}</span>
+        <span class="summary-label">Stock bas</span>
+      </div>
+    </div>
+  </div>
+
+  @if (dataSource.data.length > 0) {
+    <div class="alert-banner">
+      <mat-icon>warning</mat-icon>
+      <span>{{ ts.t('alertes.banner') }}</span>
+    </div>
+  }
+
+  <mat-card class="table-card">
+    <!-- Search Toolbar -->
+    <div class="table-toolbar">
+      <mat-form-field appearance="outline" class="search-field">
+        <mat-icon matPrefix>search</mat-icon>
+        <mat-label>Rechercher un produit</mat-label>
+        <input matInput [(ngModel)]="searchValue" (ngModelChange)="applyFilter()"
+               placeholder="Nom du produit...">
+        @if (searchValue) {
+          <button matSuffix mat-icon-button (click)="searchValue = ''; applyFilter()">
+            <mat-icon>close</mat-icon>
+          </button>
+        }
+      </mat-form-field>
+      <span class="toolbar-spacer"></span>
+      <span class="result-count">
+        <mat-icon>filter_list</mat-icon>
+        {{ dataSource.filteredData.length }} alerte(s)
+      </span>
+    </div>
+
+    <div class="table-responsive">
+      <table mat-table [dataSource]="dataSource" matSort class="full-width alerte-table">
+        <ng-container matColumnDef="nom">
+          <th mat-header-cell *matHeaderCellDef mat-sort-header matTooltip="Nom du produit en alerte">Produit</th>
+          <td mat-cell *matCellDef="let a">
+            <div class="product-cell">
+              <div class="product-avatar avatar-red">
+                {{ a.nom.charAt(0).toUpperCase() }}
+              </div>
+              <div class="product-info">
+                <span class="product-name">{{ a.nom }}</span>
+                @if (a.description) {
+                  <span class="product-desc">{{ a.description | slice:0:40 }}{{ a.description.length > 40 ? '...' : '' }}</span>
+                }
+              </div>
+            </div>
+          </td>
+        </ng-container>
+
+        <ng-container matColumnDef="stock">
+          <th mat-header-cell *matHeaderCellDef mat-sort-header matTooltip="Quantité actuellement disponible">Stock actuel</th>
+          <td mat-cell *matCellDef="let a">
+            <span class="stock-value" [class.text-danger]="a.quantiteStock === 0" [class.text-warning]="a.quantiteStock > 0">
+              {{ a.quantiteStock }}
+            </span>
+          </td>
+        </ng-container>
+
+        <ng-container matColumnDef="seuil">
+          <th mat-header-cell *matHeaderCellDef mat-sort-header matTooltip="Seuil minimum défini pour ce produit">Seuil d'alerte</th>
+          <td mat-cell *matCellDef="let a">
+            <span class="seuil-value">{{ a.seuilAlerte }}</span>
+          </td>
+        </ng-container>
+
+        <ng-container matColumnDef="deficit">
+          <th mat-header-cell *matHeaderCellDef mat-sort-header matTooltip="Différence entre le seuil et le stock actuel">Déficit</th>
+          <td mat-cell *matCellDef="let a">
+            <span class="deficit-badge" matTooltip="Unités manquantes pour atteindre le seuil">-{{ a.deficit }}</span>
+          </td>
+        </ng-container>
+
+        <ng-container matColumnDef="prix">
+          <th mat-header-cell *matHeaderCellDef mat-sort-header matTooltip="Prix de vente unitaire">Prix unitaire</th>
+          <td mat-cell *matCellDef="let a">
+            <span class="price-value">{{ a.prixUnitaire | fcfa }}</span>
+          </td>
+        </ng-container>
+
+        <ng-container matColumnDef="statut">
+          <th mat-header-cell *matHeaderCellDef matTooltip="Indique si une demande de réappro existe déjà">Statut demande</th>
+          <td mat-cell *matCellDef="let a">
+            @if (a.demandeExistante) {
+              <span class="badge badge-info" matTooltip="Une demande de réapprovisionnement est en cours">
+                <mat-icon class="status-icon">local_shipping</mat-icon>
+                Demande en cours
+              </span>
+            } @else {
+              <span class="badge badge-warning" matTooltip="Aucune demande de réapprovisionnement pour ce produit">
+                <mat-icon class="status-icon">hourglass_empty</mat-icon>
+                Pas de demande
+              </span>
+            }
+          </td>
+        </ng-container>
+
+        <ng-container matColumnDef="actions">
+          <th mat-header-cell *matHeaderCellDef>Actions</th>
+          <td mat-cell *matCellDef="let a">
+            <div class="actions-cell">
+              <a mat-icon-button routerLink="/reapprovisionnement" matTooltip="Aller à la page de réapprovisionnement" class="action-btn action-reappro">
+                <mat-icon>local_shipping</mat-icon>
+              </a>
+            </div>
+          </td>
+        </ng-container>
+
+        <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+        <tr mat-row *matRowDef="let row; columns: displayedColumns;" class="alerte-row"></tr>
+      </table>
+    </div>
+
+    @if (dataSource.filteredData.length === 0) {
+      <div class="empty-state">
+        <mat-icon>check_circle</mat-icon>
+        <h3>Aucune alerte</h3>
+        <p>Tous les produits sont au-dessus de leur seuil d'alerte.</p>
+      </div>
+    }
+
+    <mat-paginator [pageSizeOptions]="[10, 25, 50]" showFirstLastButtons />
+  </mat-card>
+
+  <!-- Stock Forecasts Section -->
+  <div class="forecast-section">
+    <div class="forecast-header">
+      <mat-icon class="forecast-icon">trending_down</mat-icon>
+      <h2>{{ ts.t('alertes.forecast') }}</h2>
+    </div>
+    <mat-card class="table-card">
+      <div class="table-responsive">
+        <table mat-table [dataSource]="forecasts" class="full-width forecast-table">
+          <ng-container matColumnDef="nom">
+            <th mat-header-cell *matHeaderCellDef>Produit</th>
+            <td mat-cell *matCellDef="let f"><strong>{{ f.nom }}</strong></td>
+          </ng-container>
+          <ng-container matColumnDef="stock">
+            <th mat-header-cell *matHeaderCellDef>Stock actuel</th>
+            <td mat-cell *matCellDef="let f">
+              <span class="stock-value" [class.text-danger]="f.quantiteStock === 0" [class.text-warning]="f.quantiteStock > 0 && f.quantiteStock <= 10">
+                {{ f.quantiteStock }}
+              </span>
+            </td>
+          </ng-container>
+          <ng-container matColumnDef="conso">
+            <th mat-header-cell *matHeaderCellDef matTooltip="Consommation moyenne par jour (30 derniers jours)">Conso/jour</th>
+            <td mat-cell *matCellDef="let f">{{ f.consoMoyenneJour }}</td>
+          </ng-container>
+          <ng-container matColumnDef="jours">
+            <th mat-header-cell *matHeaderCellDef matTooltip="Nombre de jours avant rupture estimée">Jours avant rupture</th>
+            <td mat-cell *matCellDef="let f">
+              @if (f.joursAvantRupture !== null) {
+                <span class="forecast-badge" [ngClass]="getForecastColor(f.joursAvantRupture)">
+                  {{ f.joursAvantRupture }} jour(s)
+                </span>
+              } @else {
+                <span class="forecast-badge forecast-safe">Pas de sortie</span>
+              }
+            </td>
+          </ng-container>
+          <ng-container matColumnDef="dateRupture">
+            <th mat-header-cell *matHeaderCellDef>Date rupture estimée</th>
+            <td mat-cell *matCellDef="let f">
+              {{ f.dateRuptureEstimee ? (f.dateRuptureEstimee | date:'dd/MM/yyyy') : '-' }}
+            </td>
+          </ng-container>
+
+          <tr mat-header-row *matHeaderRowDef="forecastColumns"></tr>
+          <tr mat-row *matRowDef="let row; columns: forecastColumns;" class="forecast-row"></tr>
+        </table>
+      </div>
+    </mat-card>
+  </div>
+</div>

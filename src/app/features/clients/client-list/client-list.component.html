@@ -1,0 +1,149 @@
+<div class="client-list-page">
+  <div class="page-header">
+    <div class="page-header-left">
+      <mat-icon class="page-icon" matTooltip="Gérez votre portefeuille clients">people</mat-icon>
+      <div>
+        <h1 matTooltip="Gérez votre portefeuille clients">{{ ts.t('clients.title') }}</h1>
+        <p class="page-subtitle">Gérez votre portefeuille clients</p>
+      </div>
+    </div>
+    <div class="page-header-actions">
+      <button mat-stroked-button (click)="printList()" matTooltip="Imprimer la liste des clients" class="btn-print">
+        <mat-icon>print</mat-icon> Imprimer
+      </button>
+      <button mat-stroked-button (click)="exportCsv()" matTooltip="Exporter la liste en fichier CSV" class="btn-csv">
+        <mat-icon>download</mat-icon> CSV
+      </button>
+      @if (authService.isGerant()) {
+        <button mat-flat-button color="primary" (click)="openCreateDialog()" matTooltip="Ajouter un nouveau client" class="btn-new">
+          <mat-icon>add</mat-icon> {{ ts.t('clients.add') }}
+        </button>
+      }
+    </div>
+  </div>
+
+  <!-- KPI Summary Cards -->
+  <div class="summary-cards">
+    <div class="summary-card" matTooltip="Nombre total de clients enregistrés">
+      <div class="summary-icon icon-teal">
+        <mat-icon>people</mat-icon>
+      </div>
+      <div class="summary-info">
+        <span class="summary-value">{{ dataSource.data.length }}</span>
+        <span class="summary-label">Total clients</span>
+      </div>
+    </div>
+    <div class="summary-card" matTooltip="Clients ayant une adresse email renseignée">
+      <div class="summary-icon icon-blue">
+        <mat-icon>email</mat-icon>
+      </div>
+      <div class="summary-info">
+        <span class="summary-value">{{ getWithEmailCount() }}</span>
+        <span class="summary-label">Avec email</span>
+      </div>
+    </div>
+    <div class="summary-card" matTooltip="Clients ayant un numéro de téléphone renseigné">
+      <div class="summary-icon icon-green">
+        <mat-icon>phone</mat-icon>
+      </div>
+      <div class="summary-info">
+        <span class="summary-value">{{ getWithPhoneCount() }}</span>
+        <span class="summary-label">Avec téléphone</span>
+      </div>
+    </div>
+  </div>
+
+  <mat-card class="table-card">
+    <!-- Search & Filter Toolbar -->
+    <div class="table-toolbar">
+      <mat-form-field appearance="outline" class="search-field">
+        <mat-icon matPrefix>search</mat-icon>
+        <mat-label>{{ ts.t('clients.search') }}</mat-label>
+        <input matInput [(ngModel)]="searchValue" (ngModelChange)="applyFilter()"
+               placeholder="Nom, email, téléphone, ville...">
+        @if (searchValue) {
+          <button matSuffix mat-icon-button (click)="searchValue = ''; applyFilter()">
+            <mat-icon>close</mat-icon>
+          </button>
+        }
+      </mat-form-field>
+      <span class="toolbar-spacer"></span>
+      <span class="result-count">
+        <mat-icon>filter_list</mat-icon>
+        {{ dataSource.filteredData.length }} client(s)
+      </span>
+    </div>
+
+    <div class="table-responsive">
+      <table mat-table [dataSource]="dataSource" matSort class="full-width client-table">
+        <!-- Nom Column -->
+        <ng-container matColumnDef="nom">
+          <th mat-header-cell *matHeaderCellDef mat-sort-header matTooltip="Nom du client ou de l'entreprise">Nom</th>
+          <td mat-cell *matCellDef="let c">
+            <div class="name-cell">
+              <div class="name-avatar">
+                {{ c.nom.charAt(0).toUpperCase() }}
+              </div>
+              <span class="name-text">{{ c.nom }}</span>
+            </div>
+          </td>
+        </ng-container>
+
+        <!-- Email Column -->
+        <ng-container matColumnDef="email">
+          <th mat-header-cell *matHeaderCellDef mat-sort-header matTooltip="Adresse email du client">Email</th>
+          <td mat-cell *matCellDef="let c">
+            <span class="email-text">{{ c.email || '-' }}</span>
+          </td>
+        </ng-container>
+
+        <!-- Telephone Column -->
+        <ng-container matColumnDef="telephone">
+          <th mat-header-cell *matHeaderCellDef mat-sort-header matTooltip="Numéro de téléphone du client">Téléphone</th>
+          <td mat-cell *matCellDef="let c">{{ c.telephone || '-' }}</td>
+        </ng-container>
+
+        <!-- Ville Column -->
+        <ng-container matColumnDef="ville">
+          <th mat-header-cell *matHeaderCellDef mat-sort-header matTooltip="Ville de résidence ou de localisation">Ville</th>
+          <td mat-cell *matCellDef="let c">{{ c.ville || '-' }}</td>
+        </ng-container>
+
+        <!-- Actions Column -->
+        <ng-container matColumnDef="actions">
+          <th mat-header-cell *matHeaderCellDef>Actions</th>
+          <td mat-cell *matCellDef="let c">
+            <div class="actions-cell">
+              @if (authService.isGerant()) {
+                <button mat-icon-button matTooltip="Modifier les informations du client" class="action-btn action-edit" (click)="openEditDialog(c)">
+                  <mat-icon>edit</mat-icon>
+                </button>
+                <button mat-icon-button matTooltip="Supprimer définitivement ce client" class="action-btn action-delete" (click)="deleteClient(c)">
+                  <mat-icon>delete</mat-icon>
+                </button>
+              }
+            </div>
+          </td>
+        </ng-container>
+
+        <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+        <tr mat-row *matRowDef="let row; columns: displayedColumns;" class="data-row"></tr>
+      </table>
+    </div>
+
+    @if (!loading && dataSource.filteredData.length === 0) {
+      <div class="empty-state">
+        <mat-icon>people</mat-icon>
+        <h3>Aucun client trouvé</h3>
+        <p>{{ searchValue ? 'Aucun résultat pour "' + searchValue + '"' : 'Commencez par ajouter un client.' }}</p>
+        @if (!searchValue && authService.isGerant()) {
+          <button mat-flat-button color="primary" class="empty-state-action" (click)="openCreateDialog()">
+            <mat-icon>add</mat-icon> Ajouter un client
+          </button>
+        }
+      </div>
+    }
+
+    <mat-paginator [pageSizeOptions]="[10, 25, 50]" showFirstLastButtons />
+  </mat-card>
+</div>

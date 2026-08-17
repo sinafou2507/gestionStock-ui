@@ -1,0 +1,59 @@
+<h2 mat-dialog-title>Historique des prix - {{ data.produitNom }}</h2>
+
+<mat-dialog-content>
+  @if (loading) {
+    <div class="loading-state">
+      <p>Chargement...</p>
+    </div>
+  } @else if (historique.length === 0) {
+    <div class="empty-state">
+      <mat-icon>trending_flat</mat-icon>
+      <p>Aucun changement de prix enregistré</p>
+    </div>
+  } @else {
+    <!-- Chart -->
+    <div class="chart-container">
+      <canvas baseChart
+              [data]="chartData"
+              [options]="chartOptions"
+              type="line">
+      </canvas>
+    </div>
+
+    <!-- Timeline -->
+    <div class="timeline">
+      @for (item of historique; track item.id) {
+        <div class="timeline-item">
+          <div class="timeline-dot" [class.up]="item.nouveauPrix > item.ancienPrix"
+               [class.down]="item.nouveauPrix < item.ancienPrix">
+            <mat-icon>{{ item.nouveauPrix > item.ancienPrix ? 'trending_up' : 'trending_down' }}</mat-icon>
+          </div>
+          <div class="timeline-content">
+            <div class="timeline-header">
+              <span class="prix-ancien">{{ item.ancienPrix | fcfa }}</span>
+              <mat-icon class="arrow-icon">arrow_forward</mat-icon>
+              <span class="prix-nouveau">{{ item.nouveauPrix | fcfa }}</span>
+              <span class="prix-delta" [class.positive]="item.nouveauPrix > item.ancienPrix"
+                    [class.negative]="item.nouveauPrix < item.ancienPrix">
+                {{ item.nouveauPrix > item.ancienPrix ? '+' : '' }}{{ ((item.nouveauPrix - item.ancienPrix) / item.ancienPrix * 100).toFixed(1) }}%
+              </span>
+            </div>
+            <div class="timeline-meta">
+              <span>{{ item.dateChangement | date:'dd/MM/yyyy HH:mm' }}</span>
+              @if (item.utilisateurNom) {
+                <span> · {{ item.utilisateurNom }}</span>
+              }
+              @if (item.motif) {
+                <span class="motif"> · {{ item.motif }}</span>
+              }
+            </div>
+          </div>
+        </div>
+      }
+    </div>
+  }
+</mat-dialog-content>
+
+<mat-dialog-actions align="end">
+  <button mat-button mat-dialog-close>Fermer</button>
+</mat-dialog-actions>

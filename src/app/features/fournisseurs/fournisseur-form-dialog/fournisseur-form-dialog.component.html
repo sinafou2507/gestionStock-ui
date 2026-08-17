@@ -1,0 +1,62 @@
+<h2 mat-dialog-title>{{ isEdit ? 'Modifier le fournisseur' : 'Nouveau fournisseur' }}</h2>
+
+<mat-dialog-content>
+  <form class="fournisseur-form" (ngSubmit)="onSave()">
+    <mat-form-field appearance="outline" class="full-width" matTooltip="Nom de la société ou du fournisseur">
+      <mat-label>Nom</mat-label>
+      <input matInput [(ngModel)]="form.nom" name="nom" required placeholder="Nom du fournisseur">
+    </mat-form-field>
+
+    <div class="form-row">
+      <mat-form-field appearance="outline" matTooltip="Email pour les commandes et communications">
+        <mat-label>Email</mat-label>
+        <input matInput [(ngModel)]="form.email" name="email" type="email" placeholder="email@exemple.com">
+      </mat-form-field>
+
+      <mat-form-field appearance="outline" matTooltip="Numéro de contact du fournisseur">
+        <mat-label>Téléphone</mat-label>
+        <input matInput [(ngModel)]="form.telephone" name="telephone" placeholder="+221 ...">
+      </mat-form-field>
+    </div>
+
+    <mat-form-field appearance="outline" class="full-width" matTooltip="Adresse postale complète">
+      <mat-label>Adresse</mat-label>
+      <input matInput [(ngModel)]="form.adresse" name="adresse" placeholder="Adresse (optionnel)">
+    </mat-form-field>
+
+    <div class="form-row">
+      <mat-form-field appearance="outline" matTooltip="Ville de localisation du fournisseur">
+        <mat-label>Ville</mat-label>
+        <input matInput [(ngModel)]="form.ville" name="ville" placeholder="Ville">
+      </mat-form-field>
+
+      <mat-form-field appearance="outline" matTooltip="Pays d'origine du fournisseur">
+        <mat-label>Pays</mat-label>
+        <input matInput [(ngModel)]="form.pays" name="pays" placeholder="Pays">
+      </mat-form-field>
+    </div>
+
+    <mat-form-field appearance="outline" class="full-width" matTooltip="URL du site internet du fournisseur">
+      <mat-label>Site Web</mat-label>
+      <input matInput [(ngModel)]="form.siteWeb" name="siteWeb" placeholder="https://...">
+    </mat-form-field>
+
+    <mat-form-field appearance="outline" class="full-width" matTooltip="Informations complémentaires (conditions, remarques...)">
+      <mat-label>Notes</mat-label>
+      <textarea matInput [(ngModel)]="form.notes" name="notes"
+                rows="2" placeholder="Notes (optionnel)"></textarea>
+    </mat-form-field>
+
+    <mat-slide-toggle [(ngModel)]="form.actif" name="actif" color="primary"
+                      matTooltip="Désactiver un fournisseur le masque des sélections sans le supprimer">
+      Fournisseur actif
+    </mat-slide-toggle>
+  </form>
+</mat-dialog-content>
+
+<mat-dialog-actions align="end">
+  <button mat-button (click)="onCancel()" [disabled]="saving">Annuler</button>
+  <button mat-flat-button color="primary" (click)="onSave()" [disabled]="saving || !isFormValid">
+    {{ saving ? 'Enregistrement...' : (isEdit ? 'Mettre à jour' : 'Créer') }}
+  </button>
+</mat-dialog-actions>

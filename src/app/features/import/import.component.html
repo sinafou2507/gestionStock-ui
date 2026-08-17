@@ -1,0 +1,306 @@
+<div class="import-page">
+  <!-- Header -->
+  <div class="page-header">
+    <div class="page-header-left">
+      <mat-icon class="page-icon">upload_file</mat-icon>
+      <div>
+        <h1>{{ ts.t('import.title') }}</h1>
+        <p class="page-subtitle">Importez vos produits ou mouvements en masse depuis un fichier CSV</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- How it works -->
+  <mat-card class="guide-card">
+    <div class="card-header">
+      <mat-icon class="card-icon">help_outline</mat-icon>
+      <h3>Comment ça fonctionne ?</h3>
+    </div>
+    <div class="steps-grid">
+      <div class="step-item">
+        <div class="step-number">1</div>
+        <div class="step-content">
+          <h4>Choisir le type</h4>
+          <p>Sélectionnez si vous importez des <strong>produits</strong> (nouveau stock) ou des <strong>mouvements</strong> (entrées/sorties).</p>
+        </div>
+      </div>
+      <div class="step-item">
+        <div class="step-number">2</div>
+        <div class="step-content">
+          <h4>Télécharger le modèle</h4>
+          <p>Cliquez sur <strong>"Télécharger template"</strong> pour obtenir un fichier CSV prêt à remplir avec les bonnes colonnes.</p>
+        </div>
+      </div>
+      <div class="step-item">
+        <div class="step-number">3</div>
+        <div class="step-content">
+          <h4>Remplir le fichier</h4>
+          <p>Ouvrez le fichier avec <strong>Excel</strong> ou <strong>LibreOffice</strong>, remplissez vos données puis enregistrez en CSV.</p>
+        </div>
+      </div>
+      <div class="step-item">
+        <div class="step-number">4</div>
+        <div class="step-content">
+          <h4>Importer</h4>
+          <p>Glissez le fichier dans la zone ci-dessous ou cliquez <strong>"Parcourir"</strong>. Vérifiez l'aperçu puis lancez l'import.</p>
+        </div>
+      </div>
+    </div>
+  </mat-card>
+
+  <!-- CSV Format Examples -->
+  <mat-card class="example-card">
+    <div class="card-header">
+      <mat-icon class="card-icon">table_chart</mat-icon>
+      <h3>Format du fichier CSV</h3>
+      <div class="format-tabs">
+        <button mat-stroked-button [class.active-tab]="importType === 'produits'" (click)="importType = 'produits'; reset()">
+          <mat-icon>inventory_2</mat-icon> Produits
+        </button>
+        <button mat-stroked-button [class.active-tab]="importType === 'mouvements'" (click)="importType = 'mouvements'; reset()">
+          <mat-icon>swap_horiz</mat-icon> Mouvements
+        </button>
+      </div>
+    </div>
+
+    @if (importType === 'produits') {
+      <div class="format-info">
+        <div class="format-desc">
+          <mat-icon class="info-icon">info</mat-icon>
+          <span>Le fichier doit contenir les colonnes suivantes, séparées par un <strong>point-virgule (;)</strong>. La première ligne est l'en-tête.</span>
+        </div>
+        <div class="columns-list">
+          <div class="col-item col-required">
+            <span class="col-name">nom</span>
+            <span class="col-desc">Nom du produit (obligatoire)</span>
+          </div>
+          <div class="col-item">
+            <span class="col-name">description</span>
+            <span class="col-desc">Description du produit</span>
+          </div>
+          <div class="col-item col-required">
+            <span class="col-name">prixUnitaire</span>
+            <span class="col-desc">Prix de vente en FCFA (obligatoire)</span>
+          </div>
+          <div class="col-item col-required">
+            <span class="col-name">quantiteStock</span>
+            <span class="col-desc">Quantité initiale en stock (obligatoire)</span>
+          </div>
+          <div class="col-item">
+            <span class="col-name">seuilAlerte</span>
+            <span class="col-desc">Seuil d'alerte stock bas (défaut: 10)</span>
+          </div>
+          <div class="col-item">
+            <span class="col-name">sku</span>
+            <span class="col-desc">Code SKU (auto-généré si vide)</span>
+          </div>
+        </div>
+        <div class="csv-example">
+          <div class="csv-example-header">
+            <mat-icon>code</mat-icon>
+            <span>Exemple de contenu CSV :</span>
+          </div>
+          <pre class="csv-code">nom;description;prixUnitaire;quantiteStock;seuilAlerte;sku
+Riz 25kg;Riz import Thailande;12500;50;10;ALI-001
+Huile 5L;Huile végétale Dinor;4500;30;5;ALI-002
+Sucre 1kg;Sucre en poudre;750;100;20;ALI-003
+Lait Gloria;Lait concentré sucré;500;80;15;BOI-001</pre>
+        </div>
+      </div>
+    } @else {
+      <div class="format-info">
+        <div class="format-desc">
+          <mat-icon class="info-icon">info</mat-icon>
+          <span>Importez des mouvements d'entrée ou de sortie. Utilisez le <strong>nom exact</strong> du produit tel qu'il existe dans le système.</span>
+        </div>
+        <div class="columns-list">
+          <div class="col-item col-required">
+            <span class="col-name">produitNom</span>
+            <span class="col-desc">Nom exact du produit (obligatoire)</span>
+          </div>
+          <div class="col-item col-required">
+            <span class="col-name">type</span>
+            <span class="col-desc">"entree" ou "sortie" (obligatoire)</span>
+          </div>
+          <div class="col-item col-required">
+            <span class="col-name">quantite</span>
+            <span class="col-desc">Nombre d'unités (obligatoire)</span>
+          </div>
+          <div class="col-item">
+            <span class="col-name">motif</span>
+            <span class="col-desc">Raison du mouvement</span>
+          </div>
+        </div>
+        <div class="csv-example">
+          <div class="csv-example-header">
+            <mat-icon>code</mat-icon>
+            <span>Exemple de contenu CSV :</span>
+          </div>
+          <pre class="csv-code">produitNom;type;quantite;motif
+Riz 25kg;entree;100;Réapprovisionnement fournisseur
+Huile 5L;sortie;5;Vente client Boutique A
+Sucre 1kg;entree;50;Livraison commande #2026
+Lait Gloria;sortie;10;Vente comptoir</pre>
+        </div>
+      </div>
+    }
+  </mat-card>
+
+  <!-- Import Zone -->
+  <mat-card class="import-card">
+    <div class="card-header">
+      <mat-icon class="card-icon">cloud_upload</mat-icon>
+      <h3>Importer un fichier</h3>
+      <button mat-stroked-button class="btn-template" (click)="downloadTemplate()">
+        <mat-icon>download</mat-icon> Télécharger template {{ importType }}
+      </button>
+    </div>
+
+    <!-- Drop Zone -->
+    <div class="drop-zone" [class.drag-over]="dragOver" [class.has-file]="fileName"
+         (dragover)="onDragOver($event)"
+         (dragleave)="onDragLeave($event)"
+         (drop)="onDrop($event)">
+      @if (!fileName) {
+        <div class="drop-content">
+          <div class="drop-icon-wrapper">
+            <mat-icon class="drop-icon">cloud_upload</mat-icon>
+          </div>
+          <p class="drop-text">Glissez-déposez votre fichier CSV ici</p>
+          <p class="drop-hint">ou cliquez pour parcourir vos fichiers</p>
+          <label class="file-select-btn">
+            <mat-icon>folder_open</mat-icon> Parcourir
+            <input type="file" accept=".csv" (change)="onFileSelected($event)" hidden>
+          </label>
+          <p class="drop-format">Format accepté : <strong>.csv</strong> avec séparateur point-virgule (;)</p>
+        </div>
+      } @else {
+        <div class="drop-content file-loaded">
+          <div class="drop-icon-wrapper success">
+            <mat-icon class="drop-icon">check_circle</mat-icon>
+          </div>
+          <p class="drop-text file-name">{{ fileName }}</p>
+          <p class="drop-hint">Fichier chargé avec succès</p>
+          <button mat-stroked-button class="btn-change" (click)="reset()">
+            <mat-icon>close</mat-icon> Changer de fichier
+          </button>
+        </div>
+      }
+    </div>
+
+    <!-- Preview Table -->
+    @if (previewHeaders.length > 0) {
+      <div class="preview-section">
+        <div class="preview-header">
+          <mat-icon class="preview-icon">visibility</mat-icon>
+          <h3>Aperçu du fichier</h3>
+          <span class="preview-badge">{{ previewRows.length }} première(s) ligne(s)</span>
+        </div>
+        <div class="table-responsive">
+          <table class="preview-table">
+            <thead>
+              <tr>
+                <th class="col-num">#</th>
+                @for (header of previewHeaders; track $index) {
+                  <th>{{ header }}</th>
+                }
+              </tr>
+            </thead>
+            <tbody>
+              @for (row of previewRows; let i = $index; track i) {
+                <tr>
+                  <td class="col-num"><span class="row-num">{{ i + 1 }}</span></td>
+                  @for (cell of row; track $index) {
+                    <td>{{ cell }}</td>
+                  }
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+
+        <!-- Upload Button -->
+        <div class="upload-actions">
+          <div class="upload-info">
+            <mat-icon>info</mat-icon>
+            <span>Les produits existants (même nom ou SKU) seront mis à jour. Les nouveaux seront créés.</span>
+          </div>
+          <button mat-flat-button class="btn-import" (click)="upload()" [disabled]="uploading">
+            @if (uploading) {
+              <mat-icon class="spin">sync</mat-icon> Import en cours...
+            } @else {
+              <mat-icon>upload</mat-icon> Lancer l'import ({{ importType }})
+            }
+          </button>
+        </div>
+      </div>
+    }
+  </mat-card>
+
+  <!-- Results -->
+  @if (result) {
+    <mat-card class="result-card">
+      <div class="card-header">
+        <mat-icon class="card-icon" [class.success-icon]="result.errors.length === 0" [class.warning-icon]="result.errors.length > 0">
+          {{ result.errors.length === 0 ? 'check_circle' : 'warning' }}
+        </mat-icon>
+        <h3>{{ result.errors.length === 0 ? 'Import terminé avec succès !' : 'Import terminé avec des erreurs' }}</h3>
+      </div>
+
+      <div class="result-summary">
+        <div class="result-stat result-created">
+          <mat-icon>add_circle</mat-icon>
+          <span class="stat-value">{{ result.created }}</span>
+          <span class="stat-label">Créés</span>
+          <span class="stat-desc">Nouvelles entrées ajoutées</span>
+        </div>
+        <div class="result-stat result-updated">
+          <mat-icon>update</mat-icon>
+          <span class="stat-value">{{ result.updated }}</span>
+          <span class="stat-label">Mis à jour</span>
+          <span class="stat-desc">Entrées existantes modifiées</span>
+        </div>
+        <div class="result-stat result-errors">
+          <mat-icon>error</mat-icon>
+          <span class="stat-value">{{ result.errors.length }}</span>
+          <span class="stat-label">Erreurs</span>
+          <span class="stat-desc">Lignes rejetées</span>
+        </div>
+      </div>
+
+      @if (result.errors.length > 0) {
+        <div class="errors-section">
+          <div class="errors-header">
+            <mat-icon>error_outline</mat-icon>
+            <h4>Détail des erreurs</h4>
+            <span class="errors-hint">Corrigez ces lignes dans votre fichier et réimportez-les</span>
+          </div>
+          <div class="table-responsive">
+            <table class="error-table">
+              <thead>
+                <tr>
+                  <th>Ligne</th>
+                  <th>Erreur</th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (err of result.errors; track $index) {
+                  <tr>
+                    <td><span class="error-line">{{ err.line }}</span></td>
+                    <td>{{ err.message }}</td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        </div>
+      }
+
+      <div class="result-actions">
+        <button mat-stroked-button (click)="reset()" class="btn-new-import">
+          <mat-icon>refresh</mat-icon> Nouvel import
+        </button>
+      </div>
+    </mat-card>
+  }
+</div>

@@ -1,0 +1,84 @@
+<h2 mat-dialog-title>
+  <mat-icon class="title-icon">inventory_2</mat-icon>
+  Details du produit
+</h2>
+
+<mat-dialog-content>
+  <div class="detail-grid">
+    <div class="detail-item">
+      <span class="detail-label">Nom</span>
+      <span class="detail-value">{{ produit.nom }}</span>
+    </div>
+
+    <div class="detail-item full-row">
+      <span class="detail-label">Description</span>
+      <span class="detail-value">{{ produit.description || 'Aucune description' }}</span>
+    </div>
+
+    <div class="detail-item">
+      <span class="detail-label">Prix Unitaire</span>
+      <span class="detail-value highlight">{{ produit.prixUnitaire | fcfa }}</span>
+    </div>
+
+    <div class="detail-item">
+      <span class="detail-label">Quantité en Stock</span>
+      <span class="detail-value">{{ produit.quantiteStock }}</span>
+    </div>
+
+    <div class="detail-item">
+      <span class="detail-label">Seuil d'Alerte</span>
+      <span class="detail-value">{{ produit.seuilAlerte }}</span>
+    </div>
+
+    <div class="detail-item">
+      <span class="detail-label">Quantite Reappro</span>
+      <span class="detail-value">{{ produit.quantiteReappro }}</span>
+    </div>
+
+    <div class="detail-item">
+      <span class="detail-label">Date de Creation</span>
+      <span class="detail-value">{{ produit.dateCreation | date:'dd/MM/yyyy HH:mm' }}</span>
+    </div>
+  </div>
+
+  <!-- Stock Analysis Section -->
+  <div class="stock-analysis">
+    <h3>Analyse du Stock</h3>
+
+    <div class="stock-bar-container">
+      <div class="stock-bar-labels">
+        <span>0</span>
+        <span class="seuil-marker">Seuil: {{ produit.seuilAlerte }}</span>
+      </div>
+      <div class="stock-bar-track">
+        <div class="stock-bar-fill"
+             [style.width.%]="stockPercentage"
+             [style.background-color]="barColor">
+        </div>
+        @if (produit.seuilAlerte > 0) {
+          <div class="seuil-line"
+               [style.left.%]="(produit.seuilAlerte / (produit.seuilAlerte * 3)) * 100">
+          </div>
+        }
+      </div>
+      <div class="stock-bar-value">
+        Stock actuel: <strong>{{ produit.quantiteStock }}</strong>
+      </div>
+    </div>
+
+    <div class="stock-status" [ngClass]="stockStatus.cssClass">
+      <mat-icon>
+        @switch (stockStatus.cssClass) {
+          @case ('status-danger') { error }
+          @case ('status-warning') { warning }
+          @case ('status-success') { check_circle }
+        }
+      </mat-icon>
+      <span>{{ stockStatus.label }}</span>
+    </div>
+  </div>
+</mat-dialog-content>
+
+<mat-dialog-actions align="end">
+  <button mat-flat-button color="primary" (click)="onClose()">Fermer</button>
+</mat-dialog-actions>

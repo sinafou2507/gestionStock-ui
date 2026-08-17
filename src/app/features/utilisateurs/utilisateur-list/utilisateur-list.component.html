@@ -1,0 +1,177 @@
+<div class="utilisateur-page">
+  <div class="page-header">
+    <div class="page-header-left">
+      <mat-icon class="page-icon">people</mat-icon>
+      <div>
+        <h1>{{ ts.t('nav.utilisateurs') }}</h1>
+        <p class="page-subtitle">Gérez les comptes et les accès</p>
+      </div>
+    </div>
+    <div class="page-header-actions">
+      <button mat-stroked-button (click)="printList()" matTooltip="Imprimer la liste des utilisateurs" class="btn-print">
+        <mat-icon>print</mat-icon> Imprimer
+      </button>
+      <button mat-flat-button color="primary" (click)="openCreateDialog()" matTooltip="Créer un nouveau compte utilisateur" class="btn-new">
+        <mat-icon>person_add</mat-icon> Nouvel Utilisateur
+      </button>
+    </div>
+  </div>
+
+  <!-- KPI Summary Cards -->
+  <div class="summary-cards">
+    <div class="summary-card">
+      <div class="summary-icon icon-purple">
+        <mat-icon>people</mat-icon>
+      </div>
+      <div class="summary-info">
+        <span class="summary-value">{{ dataSource.data.length }}</span>
+        <span class="summary-label">Total utilisateurs</span>
+      </div>
+    </div>
+    <div class="summary-card">
+      <div class="summary-icon icon-blue">
+        <mat-icon>admin_panel_settings</mat-icon>
+      </div>
+      <div class="summary-info">
+        <span class="summary-value">{{ getGerantCount() }}</span>
+        <span class="summary-label">Gérants</span>
+      </div>
+    </div>
+    <div class="summary-card">
+      <div class="summary-icon icon-green">
+        <mat-icon>badge</mat-icon>
+      </div>
+      <div class="summary-info">
+        <span class="summary-value">{{ getEmployeCount() }}</span>
+        <span class="summary-label">Employés</span>
+      </div>
+    </div>
+    <div class="summary-card">
+      <div class="summary-icon icon-red">
+        <mat-icon>person_off</mat-icon>
+      </div>
+      <div class="summary-info">
+        <span class="summary-value">{{ getInactifCount() }}</span>
+        <span class="summary-label">Inactifs</span>
+      </div>
+    </div>
+  </div>
+
+  <mat-card class="table-card">
+    <!-- Search Toolbar -->
+    <div class="table-toolbar">
+      <mat-form-field appearance="outline" class="search-field">
+        <mat-icon matPrefix>search</mat-icon>
+        <mat-label>Rechercher un utilisateur</mat-label>
+        <input matInput [(ngModel)]="searchValue" (ngModelChange)="applyFilter()"
+               placeholder="Nom, email ou rôle...">
+        @if (searchValue) {
+          <button matSuffix mat-icon-button (click)="searchValue = ''; applyFilter()">
+            <mat-icon>close</mat-icon>
+          </button>
+        }
+      </mat-form-field>
+
+      <span class="toolbar-spacer"></span>
+      <span class="result-count">
+        <mat-icon>filter_list</mat-icon>
+        {{ dataSource.filteredData.length }} utilisateur(s)
+      </span>
+    </div>
+
+    <div class="table-responsive">
+      <table mat-table [dataSource]="dataSource" matSort class="full-width utilisateur-table">
+        <ng-container matColumnDef="avatar">
+          <th mat-header-cell *matHeaderCellDef></th>
+          <td mat-cell *matCellDef="let u">
+            <div class="avatar" [class.gerant]="u.role === 'gerant'" [class.inactive]="!u.actif"
+                 [matTooltip]="u.role === 'gerant' ? 'Gérant' : 'Employé'">
+              {{ getInitials(u.nom) }}
+            </div>
+          </td>
+        </ng-container>
+
+        <ng-container matColumnDef="nom">
+          <th mat-header-cell *matHeaderCellDef mat-sort-header matTooltip="Nom complet de l'utilisateur">Nom</th>
+          <td mat-cell *matCellDef="let u">
+            <span class="user-name">{{ u.nom }}</span>
+            @if (isSelf(u)) {
+              <span class="badge badge-you">Vous</span>
+            }
+          </td>
+        </ng-container>
+
+        <ng-container matColumnDef="email">
+          <th mat-header-cell *matHeaderCellDef mat-sort-header matTooltip="Adresse email de connexion">Email</th>
+          <td mat-cell *matCellDef="let u">
+            <span class="user-email">{{ u.email }}</span>
+          </td>
+        </ng-container>
+
+        <ng-container matColumnDef="role">
+          <th mat-header-cell *matHeaderCellDef mat-sort-header matTooltip="Rôle et niveau d'accès">Rôle</th>
+          <td mat-cell *matCellDef="let u">
+            <span [class]="u.role === 'gerant' ? 'role-badge role-gerant' : 'role-badge role-employe'"
+                  [matTooltip]="u.role === 'gerant' ? 'Accès complet à toutes les fonctionnalités' : 'Accès limité aux mouvements et consultations'">
+              <mat-icon class="role-icon">{{ u.role === 'gerant' ? 'admin_panel_settings' : 'badge' }}</mat-icon>
+              {{ u.role === 'gerant' ? 'Gérant' : 'Employé' }}
+            </span>
+          </td>
+        </ng-container>
+
+        <ng-container matColumnDef="statut">
+          <th mat-header-cell *matHeaderCellDef mat-sort-header matTooltip="Compte actif ou désactivé">Statut</th>
+          <td mat-cell *matCellDef="let u">
+            <span [class]="u.actif ? 'status-badge status-actif' : 'status-badge status-inactif'"
+                  [matTooltip]="u.actif ? 'L\'utilisateur peut se connecter' : 'L\'utilisateur ne peut pas se connecter'">
+              <mat-icon class="status-icon">{{ u.actif ? 'check_circle' : 'cancel' }}</mat-icon>
+              {{ u.actif ? 'Actif' : 'Inactif' }}
+            </span>
+          </td>
+        </ng-container>
+
+        <ng-container matColumnDef="date">
+          <th mat-header-cell *matHeaderCellDef mat-sort-header matTooltip="Date de création du compte">Créé le</th>
+          <td mat-cell *matCellDef="let u">
+            <span class="date-value">{{ u.dateCreation | date:'dd/MM/yyyy' }}</span>
+          </td>
+        </ng-container>
+
+        <ng-container matColumnDef="actions">
+          <th mat-header-cell *matHeaderCellDef>Actions</th>
+          <td mat-cell *matCellDef="let u">
+            <div class="actions-cell">
+              @if (!isSelf(u)) {
+                <button mat-icon-button [matTooltip]="u.actif ? 'Désactiver le compte' : 'Activer le compte'"
+                  (click)="toggleStatus(u)" [class]="u.actif ? 'action-btn action-warn' : 'action-btn action-activate'">
+                  <mat-icon>{{ u.actif ? 'block' : 'check_circle' }}</mat-icon>
+                </button>
+                <button mat-icon-button matTooltip="Supprimer définitivement" (click)="deleteUser(u)"
+                  class="action-btn action-delete">
+                  <mat-icon>delete</mat-icon>
+                </button>
+              }
+              <button mat-icon-button (click)="openPasswordDialog(u)" matTooltip="Changer le mot de passe"
+                class="action-btn action-password">
+                <mat-icon>lock_reset</mat-icon>
+              </button>
+            </div>
+          </td>
+        </ng-container>
+
+        <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+        <tr mat-row *matRowDef="let row; columns: displayedColumns;" class="user-row" [class.inactive-row]="!row.actif"></tr>
+      </table>
+    </div>
+
+    @if (dataSource.filteredData.length === 0) {
+      <div class="empty-state">
+        <mat-icon>people</mat-icon>
+        <h3>Aucun utilisateur trouvé</h3>
+        <p>{{ searchValue ? 'Aucun résultat pour "' + searchValue + '"' : 'Commencez par ajouter un utilisateur.' }}</p>
+      </div>
+    }
+
+    <mat-paginator [pageSizeOptions]="[10, 25, 50]" showFirstLastButtons />
+  </mat-card>
+</div>

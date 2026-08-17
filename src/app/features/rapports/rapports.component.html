@@ -1,0 +1,141 @@
+<div class="rapports-page">
+  <div class="page-header">
+    <h1>{{ ts.t('rapports.title') }}</h1>
+    <div class="page-header-actions">
+      <button mat-stroked-button (click)="exportRapport()" matTooltip="Exporter les données du rapport en CSV">
+        <mat-icon>download</mat-icon> {{ ts.t('rapports.exportCsv') }}
+      </button>
+      <button mat-flat-button color="primary" (click)="exportPdf()" matTooltip="Exporter le rapport en PDF">
+        <mat-icon>picture_as_pdf</mat-icon> {{ ts.t('rapports.exportPdf') }}
+      </button>
+    </div>
+  </div>
+
+  @if (data) {
+    <!-- Revenue Stats -->
+    <div class="revenue-grid">
+      <mat-card class="revenue-card" matTooltip="Total des ventes (sorties) sur les 30 derniers jours">
+        <div class="revenue-icon" style="color: #38a169"><mat-icon>trending_up</mat-icon></div>
+        <div class="revenue-info">
+          <span class="revenue-value">{{ formatFcfa(data.ventesBrutes) }}</span>
+          <span class="revenue-label">Ventes Brutes (30j)</span>
+        </div>
+      </mat-card>
+      <mat-card class="revenue-card" matTooltip="Total des retours clients (déduit du CA)">
+        <div class="revenue-icon" style="color: #e53e3e"><mat-icon>trending_down</mat-icon></div>
+        <div class="revenue-info">
+          <span class="revenue-value">{{ formatFcfa(data.retoursClients) }}</span>
+          <span class="revenue-label">Retours Clients</span>
+        </div>
+      </mat-card>
+      <mat-card class="revenue-card highlight" matTooltip="Ventes brutes moins les retours clients">
+        <div class="revenue-icon" style="color: #667eea"><mat-icon>account_balance</mat-icon></div>
+        <div class="revenue-info">
+          <span class="revenue-value">{{ formatFcfa(data.caNet) }}</span>
+          <span class="revenue-label">CA Net (30j)</span>
+        </div>
+      </mat-card>
+    </div>
+
+    <!-- Charts Row -->
+    <div class="charts-grid">
+      <mat-card class="chart-card">
+        <h3>
+          <mat-icon class="chart-title-icon">show_chart</mat-icon>
+          Evolution du CA Hebdomadaire
+        </h3>
+        <canvas baseChart
+          [type]="'line'"
+          [data]="lineChartData"
+          [options]="lineChartOptions">
+        </canvas>
+      </mat-card>
+
+      <mat-card class="chart-card">
+        <h3>
+          <mat-icon class="chart-title-icon">donut_large</mat-icon>
+          Top 5 Produits Vendus
+        </h3>
+        @if (data.topProduits.length > 0) {
+          <canvas baseChart
+            [type]="'doughnut'"
+            [data]="doughnutChartData"
+            [options]="doughnutChartOptions">
+          </canvas>
+        } @else {
+          <div class="empty-state" style="padding: 24px">
+            <mat-icon>pie_chart</mat-icon>
+            <p>Aucune donnée disponible</p>
+          </div>
+        }
+      </mat-card>
+    </div>
+
+    <!-- Tables Row -->
+    <div class="tables-grid">
+      <mat-card>
+        <h3>
+          <mat-icon class="chart-title-icon">leaderboard</mat-icon>
+          Top 5 Produits
+        </h3>
+        <table mat-table [dataSource]="data.topProduits" class="full-width">
+          <ng-container matColumnDef="nom">
+            <th mat-header-cell *matHeaderCellDef matTooltip="Nom du produit le plus vendu">Produit</th>
+            <td mat-cell *matCellDef="let p">{{ p.nom }}</td>
+          </ng-container>
+          <ng-container matColumnDef="totalVendu">
+            <th mat-header-cell *matHeaderCellDef matTooltip="Nombre total d'unités vendues">Quantité vendue</th>
+            <td mat-cell *matCellDef="let p"><strong>{{ p.totalVendu }}</strong></td>
+          </ng-container>
+          <tr mat-header-row *matHeaderRowDef="topProduitsColumns"></tr>
+          <tr mat-row *matRowDef="let row; columns: topProduitsColumns;"></tr>
+        </table>
+      </mat-card>
+
+      <mat-card>
+        <h3>
+          <mat-icon class="chart-title-icon">groups</mat-icon>
+          Performance Employés
+        </h3>
+        @if (data.performanceEmployes.length > 0) {
+          <table mat-table [dataSource]="data.performanceEmployes" class="full-width">
+            <ng-container matColumnDef="nom">
+              <th mat-header-cell *matHeaderCellDef matTooltip="Nom de l'employé">Employé</th>
+              <td mat-cell *matCellDef="let e">{{ e.nom }}</td>
+            </ng-container>
+            <ng-container matColumnDef="nbVentes">
+              <th mat-header-cell *matHeaderCellDef matTooltip="Nombre de ventes effectuées">Nb Ventes</th>
+              <td mat-cell *matCellDef="let e"><strong>{{ e.nbVentes }}</strong></td>
+            </ng-container>
+            <ng-container matColumnDef="caEmploye">
+              <th mat-header-cell *matHeaderCellDef matTooltip="Chiffre d'affaires généré par l'employé">CA Net</th>
+              <td mat-cell *matCellDef="let e">{{ e.caEmploye | fcfa }}</td>
+            </ng-container>
+            <tr mat-header-row *matHeaderRowDef="performanceColumns"></tr>
+            <tr mat-row *matRowDef="let row; columns: performanceColumns;"></tr>
+          </table>
+        } @else {
+          <div class="empty-state" style="padding: 24px">
+            <mat-icon>groups</mat-icon>
+            <p>Aucune donnée disponible</p>
+          </div>
+        }
+      </mat-card>
+    </div>
+
+    <!-- Employee Performance Chart -->
+    @if (data.performanceEmployes.length > 0) {
+      <mat-card class="chart-card">
+        <h3>
+          <mat-icon class="chart-title-icon">bar_chart</mat-icon>
+          Performance des Employés (CA)
+        </h3>
+        <canvas baseChart
+          [type]="'bar'"
+          [data]="barChartData"
+          [options]="barChartOptions">
+        </canvas>
+      </mat-card>
+    }
+  }
+</div>

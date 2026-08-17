@@ -1,0 +1,39 @@
+<h2 mat-dialog-title>Nouvelle Demande de Réapprovisionnement</h2>
+
+<mat-dialog-content>
+  <form class="form-grid">
+    <mat-form-field appearance="outline" class="full-width">
+      <mat-label>Produit</mat-label>
+      <mat-select [(ngModel)]="form.produitId" name="produitId" required>
+        @for (p of produits; track p.id) {
+          <mat-option [value]="p.id">{{ p.nom }} (Stock: {{ p.quantiteStock }})</mat-option>
+        }
+      </mat-select>
+      @if (form.produitId === 0) {
+        <mat-error>Veuillez sélectionner un produit</mat-error>
+      }
+    </mat-form-field>
+
+    <mat-form-field appearance="outline" class="full-width">
+      <mat-label>Quantité demandée</mat-label>
+      <input matInput type="number" [(ngModel)]="form.quantiteDemandee" name="quantiteDemandee"
+             min="1" required>
+      @if (form.quantiteDemandee < 1) {
+        <mat-error>La quantité doit être supérieure à 0</mat-error>
+      }
+    </mat-form-field>
+
+    <mat-form-field appearance="outline" class="full-width">
+      <mat-label>Motif (optionnel)</mat-label>
+      <textarea matInput [(ngModel)]="form.motif" name="motif" rows="3"
+                placeholder="Ex: Stock bas, commande client en attente..."></textarea>
+    </mat-form-field>
+  </form>
+</mat-dialog-content>
+
+<mat-dialog-actions align="end">
+  <button mat-button (click)="cancel()">Annuler</button>
+  <button mat-flat-button color="primary" (click)="onSubmit()" [disabled]="loading || !isFormValid">
+    {{ loading ? 'En cours...' : 'Créer la demande' }}
+  </button>
+</mat-dialog-actions>

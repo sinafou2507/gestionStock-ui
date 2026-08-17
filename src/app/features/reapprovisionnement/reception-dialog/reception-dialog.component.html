@@ -1,0 +1,45 @@
+<h2 mat-dialog-title>Réception de marchandise</h2>
+
+<mat-dialog-content>
+  <div class="demande-summary">
+    <div class="summary-row">
+      <span class="label">Produit :</span>
+      <span class="value">{{ demande.produitNom }}</span>
+    </div>
+    <div class="summary-row">
+      <span class="label">Quantité demandée :</span>
+      <span class="value highlight">{{ demande.quantiteDemandee }}</span>
+    </div>
+    <div class="summary-row">
+      <span class="label">Demandeur :</span>
+      <span class="value">{{ demande.demandeurNom }}</span>
+    </div>
+    <div class="summary-row">
+      <span class="label">Stock actuel :</span>
+      <span class="value">{{ demande.quantiteStock }}</span>
+    </div>
+  </div>
+
+  <form class="form-grid">
+    <mat-form-field appearance="outline" class="full-width">
+      <mat-label>Quantité reçue</mat-label>
+      <input matInput type="number" [(ngModel)]="quantiteRecue" name="quantiteRecue"
+             min="1" required>
+      <mat-hint>Pré-rempli avec la quantité demandée</mat-hint>
+    </mat-form-field>
+
+    <mat-form-field appearance="outline" class="full-width">
+      <mat-label>Notes (optionnel)</mat-label>
+      <textarea matInput [(ngModel)]="notes" name="notes" rows="3"
+                placeholder="Ex: Livraison partielle, bon de livraison n..."></textarea>
+    </mat-form-field>
+  </form>
+</mat-dialog-content>
+
+<mat-dialog-actions align="end">
+  <button mat-button (click)="cancel()">Annuler</button>
+  <button mat-flat-button color="primary" (click)="onSubmit()" [disabled]="loading">
+    <mat-icon>local_shipping</mat-icon>
+    {{ loading ? 'En cours...' : 'Confirmer la réception' }}
+  </button>
+</mat-dialog-actions>

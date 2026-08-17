@@ -1,0 +1,145 @@
+:host { display: block; min-height: 100vh; background: #f1f5f9; }
+
+.qr-page { max-width: 1100px; margin: 0 auto; padding: 0 0 40px; }
+
+// ─── Header ──────────────────────────────────────────────────────────────────
+.qr-header {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 20px 24px;
+  background: #1e293b;
+  color: white;
+  margin-bottom: 24px;
+
+  h1 { flex: 1; font-size: 20px; font-weight: 700; margin: 0; }
+  .subtitle { font-size: 13px; color: #64748b; }
+}
+
+.btn-back {
+  display: flex; align-items: center; gap: 6px;
+  background: #334155; border: none; color: white;
+  padding: 8px 14px; border-radius: 8px;
+  font-size: 14px; font-weight: 600; cursor: pointer;
+  transition: background .15s;
+  .material-icons { font-size: 18px; }
+  &:hover { background: #475569; }
+}
+
+// ─── Loading / Empty ─────────────────────────────────────────────────────────
+.loading, .empty {
+  display: flex; flex-direction: column; align-items: center;
+  justify-content: center; gap: 12px; padding: 80px 16px;
+  color: #64748b;
+  .material-icons { font-size: 56px; }
+  p { font-size: 15px; }
+}
+
+.spinner {
+  width: 40px; height: 40px;
+  border: 3px solid #e2e8f0; border-top-color: #6366f1;
+  border-radius: 50%; animation: spin .7s linear infinite;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+
+// ─── Layout ──────────────────────────────────────────────────────────────────
+.qr-layout {
+  display: grid;
+  grid-template-columns: 1fr 340px;
+  gap: 24px;
+  padding: 0 24px;
+
+  @media (max-width: 700px) {
+    grid-template-columns: 1fr;
+  }
+}
+
+// ─── Spotlight ───────────────────────────────────────────────────────────────
+.qr-spotlight { position: sticky; top: 20px; align-self: start; }
+
+.spotlight-card {
+  background: white;
+  border-radius: 20px;
+  padding: 32px;
+  text-align: center;
+  box-shadow: 0 4px 24px rgba(0,0,0,.08);
+  display: flex; flex-direction: column; align-items: center; gap: 16px;
+}
+
+.qr-big {
+  width: 220px; height: 220px;
+  border-radius: 12px;
+  border: 3px solid #e2e8f0;
+  image-rendering: pixelated;
+}
+
+.spotlight-info {
+  h2 { font-size: 20px; font-weight: 700; color: #1e293b; margin: 0 0 6px; }
+}
+
+.ref-code {
+  display: inline-block;
+  background: #1e293b; color: #a5b4fc;
+  padding: 6px 16px; border-radius: 8px;
+  font-size: 16px; letter-spacing: .08em;
+  font-family: monospace; font-weight: 700;
+}
+
+.spotlight-meta {
+  display: flex; gap: 12px; justify-content: center; flex-wrap: wrap;
+  margin-top: 8px;
+  span {
+    background: #f1f5f9; color: #64748b;
+    padding: 4px 10px; border-radius: 6px;
+    font-size: 13px;
+  }
+}
+
+.scan-instruction {
+  display: flex; align-items: center; gap: 8px;
+  color: #6366f1; font-size: 14px; font-weight: 600;
+  background: #eef2ff; padding: 10px 16px; border-radius: 10px;
+  margin: 0;
+  .material-icons { font-size: 20px; }
+}
+
+// ─── Liste ───────────────────────────────────────────────────────────────────
+.list-title {
+  font-size: 12px; font-weight: 700; color: #94a3b8;
+  text-transform: uppercase; letter-spacing: .06em;
+  margin: 0 0 10px;
+}
+
+.qr-list {
+  display: flex; flex-direction: column; gap: 8px;
+  overflow-y: auto; max-height: calc(100vh - 160px);
+}
+
+.lot-row {
+  background: white; border-radius: 14px;
+  padding: 12px 14px;
+  display: flex; align-items: center; gap: 12px;
+  cursor: pointer; transition: all .15s;
+  border: 2px solid transparent;
+
+  &:hover { border-color: #c7d2fe; }
+  &.active { border-color: #6366f1; background: #eef2ff; }
+}
+
+.qr-thumb {
+  width: 56px; height: 56px;
+  border-radius: 8px; flex-shrink: 0;
+  image-rendering: pixelated;
+  border: 2px solid #e2e8f0;
+}
+
+.lot-info {
+  flex: 1; min-width: 0;
+  display: flex; flex-direction: column; gap: 3px;
+}
+
+.lot-nom { font-weight: 600; font-size: 14px; color: #1e293b; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.lot-ref { font-size: 12px; font-family: monospace; color: #6366f1; letter-spacing: .04em; }
+.lot-stock { font-size: 12px; color: #64748b; }
+
+.check-icon { color: #94a3b8; font-size: 20px; flex-shrink: 0; .active & { color: #6366f1; } }

@@ -1,0 +1,50 @@
+<div class="reception-dialog">
+  <h2 mat-dialog-title>
+    <mat-icon class="dialog-icon">inventory</mat-icon>
+    Enregistrer une réception
+  </h2>
+
+  <mat-dialog-content>
+    <p class="dialog-desc">Saisissez les quantités reçues pour chaque ligne :</p>
+
+    <div class="reception-lines">
+      @for (ligne of lignes; track ligne.ligneId) {
+        <div class="reception-line">
+          <div class="line-header">
+            <div class="product-avatar">{{ ligne.produitNom.charAt(0).toUpperCase() }}</div>
+            <div class="line-info">
+              <span class="line-product">{{ ligne.produitNom }}</span>
+              <span class="line-meta">Commandé: {{ ligne.quantiteCommandee }} · Déjà reçu: {{ ligne.quantiteRecue }} · Reste: {{ ligne.resteARecevoir }}</span>
+            </div>
+          </div>
+          <div class="line-input-row">
+            <mat-form-field appearance="outline" class="qty-field">
+              <mat-label>Quantité reçue</mat-label>
+              <input matInput type="number" [(ngModel)]="ligne.quantite" [min]="0" [max]="ligne.resteARecevoir" [name]="'qty_' + ligne.ligneId">
+            </mat-form-field>
+            <div class="progress-preview">
+              <div class="progress-bar-wrapper">
+                <div class="progress-bar-fill" [style.width.%]="getProgress(ligne)" [class.complete]="getProgress(ligne) >= 100"></div>
+              </div>
+              <span class="progress-label">{{ getProgress(ligne) }}%</span>
+            </div>
+          </div>
+          @if (ligne.quantite > ligne.resteARecevoir) {
+            <div class="line-error">
+              <mat-icon>warning</mat-icon> La quantité ne peut pas dépasser {{ ligne.resteARecevoir }}
+            </div>
+          }
+        </div>
+      }
+    </div>
+  </mat-dialog-content>
+
+  <mat-dialog-actions align="end">
+    <button mat-button (click)="cancel()">Annuler</button>
+    <button mat-flat-button color="primary" (click)="confirm()"
+            [disabled]="!hasValidQuantity"
+            matTooltip="Valider la réception">
+      <mat-icon>check</mat-icon> Valider la réception
+    </button>
+  </mat-dialog-actions>
+</div>

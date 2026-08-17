@@ -1,0 +1,248 @@
+<div class="produit-list-page">
+  <div class="page-header">
+    <div class="page-header-left">
+      <mat-icon class="page-icon">inventory_2</mat-icon>
+      <div>
+        <h1>{{ ts.t('produits.title') }}</h1>
+        <p class="page-subtitle">{{ ts.t('produits.subtitle') }}</p>
+      </div>
+    </div>
+    <div class="page-header-actions">
+      <button mat-stroked-button (click)="printList()" matTooltip="Imprimer la liste avec le logo MAHAMANE MULTI SERVICES" class="btn-print">
+        <mat-icon>print</mat-icon> {{ ts.t('produits.print') }}
+      </button>
+      <button mat-stroked-button (click)="exportCsv()" matTooltip="Exporter les données en fichier CSV" class="btn-csv">
+        <mat-icon>download</mat-icon> {{ ts.t('produits.csv') }}
+      </button>
+      @if (authService.isGerant()) {
+        <button mat-flat-button color="primary" (click)="openCreateDialog()" matTooltip="Ajouter un nouveau produit au catalogue" class="btn-new">
+          <mat-icon>add</mat-icon> {{ ts.t('produits.add') }}
+        </button>
+      }
+    </div>
+  </div>
+
+  <!-- KPI Summary Cards -->
+  <div class="summary-cards">
+    <div class="summary-card" matTooltip="Nombre total de produits dans le catalogue">
+      <div class="summary-icon icon-blue">
+        <mat-icon>inventory_2</mat-icon>
+      </div>
+      <div class="summary-info">
+        <span class="summary-value">{{ dataSource.data.length }}</span>
+        <span class="summary-label">{{ ts.t('produits.totalProduits') }}</span>
+      </div>
+    </div>
+    <div class="summary-card" matTooltip="Produits avec un niveau de stock suffisant">
+      <div class="summary-icon icon-green">
+        <mat-icon>check_circle</mat-icon>
+      </div>
+      <div class="summary-info">
+        <span class="summary-value">{{ getEnStockCount() }}</span>
+        <span class="summary-label">{{ ts.t('produits.enStock') }}</span>
+      </div>
+    </div>
+    <div class="summary-card" matTooltip="Produits en dessous du seuil d'alerte">
+      <div class="summary-icon icon-orange">
+        <mat-icon>warning</mat-icon>
+      </div>
+      <div class="summary-info">
+        <span class="summary-value">{{ getStockBasCount() }}</span>
+        <span class="summary-label">{{ ts.t('produits.stockBas') }}</span>
+      </div>
+    </div>
+    <div class="summary-card" matTooltip="Produits avec un stock à zéro">
+      <div class="summary-icon icon-red">
+        <mat-icon>error</mat-icon>
+      </div>
+      <div class="summary-info">
+        <span class="summary-value">{{ getRuptureCount() }}</span>
+        <span class="summary-label">{{ ts.t('produits.enRupture') }}</span>
+      </div>
+    </div>
+    <div class="summary-card" matTooltip="Valeur totale du stock (prix × quantité)">
+      <div class="summary-icon icon-purple">
+        <mat-icon>account_balance_wallet</mat-icon>
+      </div>
+      <div class="summary-info">
+        <span class="summary-value">{{ getValeurTotale() | fcfa }}</span>
+        <span class="summary-label">{{ ts.t('produits.valeurStock') }}</span>
+      </div>
+    </div>
+  </div>
+
+  <mat-card class="table-card">
+    <!-- Search & Filter Toolbar -->
+    <div class="table-toolbar">
+      <mat-form-field appearance="outline" class="search-field">
+        <mat-icon matPrefix>search</mat-icon>
+        <mat-label>{{ ts.t('produits.search') }}</mat-label>
+        <input matInput [(ngModel)]="searchValue" (ngModelChange)="applyFilter()"
+               placeholder="Nom, description ou SKU...">
+        @if (searchValue) {
+          <button matSuffix mat-icon-button (click)="searchValue = ''; applyFilter()">
+            <mat-icon>close</mat-icon>
+          </button>
+        }
+      </mat-form-field>
+
+      <mat-form-field appearance="outline" class="category-filter">
+        <mat-label>{{ ts.t('produits.categorie') }}</mat-label>
+        <mat-select [(ngModel)]="selectedCategorieId" (ngModelChange)="applyFilter()">
+          <mat-option [value]="null">{{ ts.t('produits.toutes') }}</mat-option>
+          @for (cat of categories; track cat.id) {
+            <mat-option [value]="cat.id">{{ cat.nom }}</mat-option>
+          }
+        </mat-select>
+      </mat-form-field>
+
+      <mat-button-toggle-group [(ngModel)]="stockFilter" (ngModelChange)="applyFilter()" class="stock-toggle">
+        <mat-button-toggle value="">{{ ts.t('produits.tous') }}</mat-button-toggle>
+        <mat-button-toggle value="ok">{{ ts.t('produits.enStock') }}</mat-button-toggle>
+        <mat-button-toggle value="bas">{{ ts.t('produits.stockBas') }}</mat-button-toggle>
+        <mat-button-toggle value="rupture">{{ ts.t('produits.rupture') }}</mat-button-toggle>
+      </mat-button-toggle-group>
+
+      <span class="toolbar-spacer"></span>
+      <span class="result-count">
+        <mat-icon>filter_list</mat-icon>
+        {{ dataSource.filteredData.length }} produit(s)
+      </span>
+    </div>
+
+    <div class="table-responsive">
+      <table mat-table [dataSource]="dataSource" matSort class="full-width produit-table">
+        <!-- SKU Column -->
+        <ng-container matColumnDef="sku">
+          <th mat-header-cell *matHeaderCellDef mat-sort-header matTooltip="Code SKU unique">SKU</th>
+          <td mat-cell *matCellDef="let produit">
+            <code class="sku-code">{{ produit.sku || '-' }}</code>
+          </td>
+        </ng-container>
+
+        <!-- Nom Column -->
+        <ng-container matColumnDef="nom">
+          <th mat-header-cell *matHeaderCellDef mat-sort-header matTooltip="Nom du produit">{{ ts.t('produits.colProduit') }}</th>
+          <td mat-cell *matCellDef="let produit">
+            <div class="product-cell">
+              <div class="product-avatar" [style.background]="produit.categorieCouleur || '#6366f1'">
+                {{ produit.nom.charAt(0).toUpperCase() }}
+              </div>
+              <div class="product-info">
+                <span class="product-name">{{ produit.nom }}</span>
+                @if (produit.description) {
+                  <span class="product-desc">{{ produit.description | slice:0:40 }}{{ produit.description.length > 40 ? '...' : '' }}</span>
+                }
+              </div>
+            </div>
+          </td>
+        </ng-container>
+
+        <!-- Categorie Column -->
+        <ng-container matColumnDef="categorieNom">
+          <th mat-header-cell *matHeaderCellDef mat-sort-header matTooltip="Catégorie du produit">{{ ts.t('produits.colCategorie') }}</th>
+          <td mat-cell *matCellDef="let produit">
+            @if (produit.categorieNom) {
+              <span class="cat-badge" [style.background]="(produit.categorieCouleur || '#6366f1') + '15'" [style.color]="produit.categorieCouleur || '#6366f1'" [style.border-color]="(produit.categorieCouleur || '#6366f1') + '40'">
+                <mat-icon class="cat-icon">circle</mat-icon>
+                {{ produit.categorieNom }}
+              </span>
+            } @else {
+              <span class="text-muted">-</span>
+            }
+          </td>
+        </ng-container>
+
+        <!-- Prix Unitaire Column -->
+        <ng-container matColumnDef="prixUnitaire">
+          <th mat-header-cell *matHeaderCellDef mat-sort-header matTooltip="Prix de vente unitaire en FCFA">{{ ts.t('produits.colPrix') }}</th>
+          <td mat-cell *matCellDef="let produit">
+            <span class="price-value">{{ produit.prixUnitaire | fcfa }}</span>
+          </td>
+        </ng-container>
+
+        <!-- Stock Column -->
+        <ng-container matColumnDef="quantiteStock">
+          <th mat-header-cell *matHeaderCellDef mat-sort-header matTooltip="Quantité actuellement en stock">{{ ts.t('produits.colStock') }}</th>
+          <td mat-cell *matCellDef="let produit">
+            <div class="stock-cell">
+              <span class="stock-value" [class.text-danger]="produit.quantiteStock === 0"
+                    [class.text-warning]="produit.quantiteStock > 0 && produit.quantiteStock <= produit.seuilAlerte"
+                    [class.text-success]="produit.quantiteStock > produit.seuilAlerte">
+                {{ produit.quantiteStock }}
+              </span>
+              <div class="stock-bar">
+                <div class="stock-bar-fill"
+                     [style.width.%]="getStockPercent(produit)"
+                     [class.bar-danger]="produit.quantiteStock === 0"
+                     [class.bar-warning]="produit.quantiteStock > 0 && produit.quantiteStock <= produit.seuilAlerte"
+                     [class.bar-success]="produit.quantiteStock > produit.seuilAlerte">
+                </div>
+              </div>
+            </div>
+          </td>
+        </ng-container>
+
+        <!-- Seuil Alerte Column -->
+        <ng-container matColumnDef="seuilAlerte">
+          <th mat-header-cell *matHeaderCellDef mat-sort-header matTooltip="Seuil en dessous duquel une alerte est déclenchée">{{ ts.t('produits.colSeuil') }}</th>
+          <td mat-cell *matCellDef="let produit">
+            <span class="seuil-value">{{ produit.seuilAlerte }}</span>
+          </td>
+        </ng-container>
+
+        <!-- Statut Column -->
+        <ng-container matColumnDef="statut">
+          <th mat-header-cell *matHeaderCellDef matTooltip="État actuel du stock">{{ ts.t('produits.colStatut') }}</th>
+          <td mat-cell *matCellDef="let produit">
+            <span [class]="getStatusBadge(produit).cssClass" [matTooltip]="getStatusBadge(produit).tooltip">
+              <mat-icon class="status-icon">{{ getStatusIcon(produit) }}</mat-icon>
+              {{ getStatusBadge(produit).label }}
+            </span>
+          </td>
+        </ng-container>
+
+        <!-- Actions Column -->
+        <ng-container matColumnDef="actions">
+          <th mat-header-cell *matHeaderCellDef>{{ ts.t('produits.colActions') }}</th>
+          <td mat-cell *matCellDef="let produit">
+            <div class="actions-cell">
+              <button mat-icon-button matTooltip="Voir les détails du produit" class="action-btn action-view"
+                      (click)="openDetailDialog(produit)">
+                <mat-icon>visibility</mat-icon>
+              </button>
+              <button mat-icon-button matTooltip="Historique des prix" class="action-btn action-history"
+                      (click)="openPrixHistory(produit)">
+                <mat-icon>trending_up</mat-icon>
+              </button>
+              @if (authService.isGerant()) {
+                <button mat-icon-button matTooltip="Modifier ce produit" class="action-btn action-edit"
+                        (click)="openEditDialog(produit)">
+                  <mat-icon>edit</mat-icon>
+                </button>
+              }
+            </div>
+          </td>
+        </ng-container>
+
+        <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+        <tr mat-row *matRowDef="let row; columns: displayedColumns;" class="product-row"></tr>
+      </table>
+    </div>
+
+    @if (!loading && dataSource.filteredData.length === 0) {
+      <div class="empty-state">
+        <mat-icon>inventory_2</mat-icon>
+        <h3>{{ ts.t('produits.noResult') }}</h3>
+        <p>{{ searchValue ? 'Aucun résultat pour "' + searchValue + '"' : 'Commencez par ajouter un produit au catalogue.' }}</p>
+        @if (!searchValue && authService.isGerant()) {
+          <button mat-flat-button color="primary" class="empty-state-action" (click)="openCreateDialog()">
+            <mat-icon>add</mat-icon> {{ ts.t('produits.addFirst') }}
+          </button>
+        }
+      </div>
+    }
+
+    <mat-paginator [pageSizeOptions]="[10, 25, 50]" showFirstLastButtons />
+  </mat-card>
+</div>

@@ -1,0 +1,276 @@
+<div class="facture-form-page">
+  <!-- Header -->
+  <div class="page-header">
+    <div class="page-header-left">
+      <button mat-icon-button routerLink="/factures" matTooltip="Retour à la liste des factures" class="back-btn">
+        <mat-icon>arrow_back</mat-icon>
+      </button>
+      <mat-icon class="page-icon">receipt_long</mat-icon>
+      <div>
+        <h1>{{ isEdit ? 'Modifier la facture' : 'Nouvelle facture' }}</h1>
+        <p class="page-subtitle">{{ isEdit ? 'Modifiez les détails de la facture brouillon' : 'Créez une facture pour votre client' }}</p>
+      </div>
+    </div>
+    <div class="page-header-actions">
+      <div class="step-indicators">
+        <div class="step active">
+          <div class="step-dot">1</div>
+          <span>Client</span>
+        </div>
+        <div class="step-line" [class.active]="lignes.length > 0"></div>
+        <div class="step" [class.active]="lignes.length > 0">
+          <div class="step-dot">2</div>
+          <span>Produits</span>
+        </div>
+        <div class="step-line" [class.active]="isFormValid"></div>
+        <div class="step" [class.active]="isFormValid">
+          <div class="step-dot">3</div>
+          <span>Valider</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  @if (loading) {
+    <mat-card class="loading-card">
+      <div class="loading-spinner">
+        <mat-icon>hourglass_empty</mat-icon>
+        <p>Chargement de la facture...</p>
+      </div>
+    </mat-card>
+  } @else {
+    <div class="form-layout">
+      <!-- Left Column: Form -->
+      <div class="form-main">
+        <!-- Client & Notes Section -->
+        <mat-card class="form-card">
+          <div class="card-header">
+            <mat-icon class="card-icon">person</mat-icon>
+            <h3>Informations du client</h3>
+          </div>
+
+          <div class="form-row">
+            <mat-form-field appearance="outline" class="form-field-lg">
+              <mat-label>Client</mat-label>
+              <mat-icon matPrefix class="field-icon">person_search</mat-icon>
+              <mat-select [(ngModel)]="form.clientId" name="clientId"
+                          matTooltip="Sélectionnez le client (optionnel pour vente au comptoir)">
+                <mat-option [value]="null">
+                  <mat-icon>storefront</mat-icon> Vente au comptoir (sans client)
+                </mat-option>
+                @for (client of clients; track client.id) {
+                  <mat-option [value]="client.id">
+                    <mat-icon>person</mat-icon> {{ client.nom }}
+                  </mat-option>
+                }
+              </mat-select>
+            </mat-form-field>
+
+            <mat-form-field appearance="outline" class="form-field-lg">
+              <mat-label>Notes</mat-label>
+              <mat-icon matPrefix class="field-icon">notes</mat-icon>
+              <textarea matInput [(ngModel)]="form.notes" name="notes"
+                        rows="1" placeholder="Remarques, conditions particulières..."
+                        matTooltip="Notes internes sur la facture (optionnel)"></textarea>
+            </mat-form-field>
+          </div>
+        </mat-card>
+
+        <!-- Product Lines Section -->
+        <mat-card class="lines-card">
+          <div class="card-header">
+            <mat-icon class="card-icon">shopping_cart</mat-icon>
+            <h3>Lignes de facture</h3>
+            <span class="lines-count" matTooltip="Nombre de produits dans la facture">
+              {{ lignes.length }} article(s)
+            </span>
+          </div>
+
+          <!-- Add Product Bar -->
+          <div class="add-product-bar">
+            <mat-form-field appearance="outline" class="produit-search-field">
+              <mat-icon matPrefix>search</mat-icon>
+              <mat-label>Ajouter un produit</mat-label>
+              <input matInput
+                     [(ngModel)]="produitSearch"
+                     (ngModelChange)="filterProduits()"
+                     [matAutocomplete]="auto"
+                     placeholder="Tapez le nom ou le SKU du produit..."
+                     matTooltip="Recherchez un produit par nom ou SKU">
+              <mat-autocomplete #auto="matAutocomplete"
+                                (optionSelected)="selectProduit($event.option.value)"
+                                [displayWith]="displayProduit">
+                @for (produit of filteredProduits; track produit.id) {
+                  <mat-option [value]="produit" class="product-option">
+                    <div class="option-content">
+                      <div class="option-avatar" [style.background]="produit.categorieCouleur || '#6366f1'">
+                        {{ produit.nom.charAt(0) }}
+                      </div>
+                      <div class="option-info">
+                        <span class="option-name">{{ produit.nom }}</span>
+                        <span class="option-meta">
+                          @if (produit.sku) { SKU: {{ produit.sku }} · }
+                          Stock: {{ produit.quantiteStock }}
+                        </span>
+                      </div>
+                      <span class="option-price">{{ produit.prixUnitaire | fcfa }}</span>
+                    </div>
+                  </mat-option>
+                }
+                @if (filteredProduits.length === 0 && produitSearch) {
+                  <mat-option disabled>
+                    <span class="no-result">Aucun produit trouvé pour "{{ produitSearch }}"</span>
+                  </mat-option>
+                }
+              </mat-autocomplete>
+            </mat-form-field>
+          </div>
+
+          @if (lignes.length > 0) {
+            <div class="table-responsive">
+              <table mat-table [dataSource]="lignes" class="full-width lines-table">
+                <!-- # Column -->
+                <ng-container matColumnDef="index">
+                  <th mat-header-cell *matHeaderCellDef>#</th>
+                  <td mat-cell *matCellDef="let ligne; let i = index">
+                    <span class="line-number">{{ i + 1 }}</span>
+                  </td>
+                </ng-container>
+
+                <!-- Produit Column -->
+                <ng-container matColumnDef="produit">
+                  <th mat-header-cell *matHeaderCellDef matTooltip="Nom du produit ajouté à la facture">Produit</th>
+                  <td mat-cell *matCellDef="let ligne">
+                    <div class="product-cell">
+                      <div class="product-mini-avatar">
+                        {{ ligne.produitNom?.charAt(0)?.toUpperCase() }}
+                      </div>
+                      <span class="product-name">{{ ligne.produitNom }}</span>
+                    </div>
+                  </td>
+                </ng-container>
+
+                <!-- Quantite Column -->
+                <ng-container matColumnDef="quantite">
+                  <th mat-header-cell *matHeaderCellDef matTooltip="Nombre d'unités à facturer">Quantité</th>
+                  <td mat-cell *matCellDef="let ligne">
+                    <div class="qty-control">
+                      <button mat-icon-button class="qty-btn" (click)="decrementQty(ligne)" [disabled]="ligne.quantite <= 1"
+                              matTooltip="Diminuer la quantité">
+                        <mat-icon>remove</mat-icon>
+                      </button>
+                      <input type="number" class="qty-input" [(ngModel)]="ligne.quantite"
+                             (ngModelChange)="updateLigne(ligne)" min="1" [name]="'qty_' + ligne.produitId">
+                      <button mat-icon-button class="qty-btn" (click)="incrementQty(ligne)"
+                              matTooltip="Augmenter la quantité">
+                        <mat-icon>add</mat-icon>
+                      </button>
+                    </div>
+                  </td>
+                </ng-container>
+
+                <!-- Prix Unitaire Column -->
+                <ng-container matColumnDef="prixUnitaire">
+                  <th mat-header-cell *matHeaderCellDef matTooltip="Prix de vente par unité (modifiable)">Prix unitaire</th>
+                  <td mat-cell *matCellDef="let ligne">
+                    <div class="price-input-wrapper">
+                      <input type="number" class="price-input" [(ngModel)]="ligne.prixUnitaire"
+                             (ngModelChange)="updateLigne(ligne)" min="0" [name]="'prix_' + ligne.produitId"
+                             matTooltip="Prix de vente par unité (modifiable)">
+                      <span class="price-suffix">FCFA</span>
+                    </div>
+                  </td>
+                </ng-container>
+
+                <!-- Montant Column -->
+                <ng-container matColumnDef="montantLigne">
+                  <th mat-header-cell *matHeaderCellDef matTooltip="Calculé automatiquement : quantité × prix unitaire">Montant</th>
+                  <td mat-cell *matCellDef="let ligne">
+                    <span class="montant-value" matTooltip="Calculé automatiquement : quantité × prix unitaire">
+                      {{ ligne.montantLigne | fcfa }}
+                    </span>
+                  </td>
+                </ng-container>
+
+                <!-- Actions Column -->
+                <ng-container matColumnDef="actions">
+                  <th mat-header-cell *matHeaderCellDef></th>
+                  <td mat-cell *matCellDef="let ligne; let i = index">
+                    <button mat-icon-button matTooltip="Retirer cette ligne de la facture"
+                            class="remove-btn" (click)="removeLigne(i)">
+                      <mat-icon>close</mat-icon>
+                    </button>
+                  </td>
+                </ng-container>
+
+                <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+                <tr mat-row *matRowDef="let row; columns: displayedColumns;" class="line-row"></tr>
+              </table>
+            </div>
+          } @else {
+            <div class="empty-lines">
+              <mat-icon>add_shopping_cart</mat-icon>
+              <h4>Aucun produit ajouté</h4>
+              <p>Utilisez la barre de recherche ci-dessus pour ajouter des produits à la facture</p>
+            </div>
+          }
+        </mat-card>
+      </div>
+
+      <!-- Right Column: Summary -->
+      <div class="form-sidebar">
+        <mat-card class="summary-card">
+          <div class="card-header">
+            <mat-icon class="card-icon">summarize</mat-icon>
+            <h3>Résumé</h3>
+          </div>
+
+          <div class="summary-details">
+            <div class="summary-row">
+              <span class="summary-label">Client</span>
+              <span class="summary-val">{{ getClientName() }}</span>
+            </div>
+            <div class="summary-row">
+              <span class="summary-label">Articles</span>
+              <span class="summary-val">{{ lignes.length }}</span>
+            </div>
+            <div class="summary-row">
+              <span class="summary-label">Quantité totale</span>
+              <span class="summary-val">{{ getTotalQuantite() }}</span>
+            </div>
+            @if (form.notes) {
+              <div class="summary-row">
+                <span class="summary-label">Notes</span>
+                <span class="summary-val notes-val">{{ form.notes }}</span>
+              </div>
+            }
+          </div>
+
+          <div class="summary-divider"></div>
+
+          <div class="summary-total">
+            <span class="total-label">Total</span>
+            <span class="total-value">{{ montantTotal | fcfa }}</span>
+          </div>
+
+          <div class="summary-actions">
+            <button mat-stroked-button class="btn-brouillon" (click)="saveBrouillon()"
+                    [disabled]="saving || !isFormValid"
+                    matTooltip="Enregistrer en brouillon — le stock ne sera pas affecté">
+              <mat-icon>save</mat-icon> Brouillon
+            </button>
+            <button mat-flat-button class="btn-validate" (click)="saveAndValidate()"
+                    [disabled]="saving || !isFormValid"
+                    matTooltip="Valider la facture — le stock sera déduit immédiatement pour chaque produit">
+              <mat-icon>check_circle</mat-icon> Valider la facture
+            </button>
+          </div>
+
+          <button mat-button class="btn-cancel" routerLink="/factures" matTooltip="Annuler et revenir à la liste">
+            <mat-icon>close</mat-icon> Annuler
+          </button>
+        </mat-card>
+      </div>
+    </div>
+  }
+</div>

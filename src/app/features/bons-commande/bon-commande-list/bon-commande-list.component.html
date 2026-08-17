@@ -1,0 +1,132 @@
+<div class="bon-commande-list-page">
+  <div class="page-header">
+    <div class="page-header-left">
+      <mat-icon class="page-icon" matTooltip="Gérez vos commandes fournisseurs">shopping_cart</mat-icon>
+      <div>
+        <h1>{{ ts.t('bonsCommande.title') }}</h1>
+        <p class="page-subtitle">Gérez vos commandes fournisseurs et réceptions</p>
+      </div>
+    </div>
+    <div class="page-header-actions">
+      <button mat-stroked-button (click)="printList()" matTooltip="Imprimer la liste" class="btn-print">
+        <mat-icon>print</mat-icon> Imprimer
+      </button>
+      <button mat-stroked-button (click)="exportCsv()" matTooltip="Exporter en CSV" class="btn-csv">
+        <mat-icon>download</mat-icon> CSV
+      </button>
+      <a mat-flat-button routerLink="/bons-commande/new" matTooltip="Créer un nouveau bon de commande" class="btn-new">
+        <mat-icon>add</mat-icon> {{ ts.t('bonsCommande.add') }}
+      </a>
+    </div>
+  </div>
+
+  <div class="summary-cards">
+    <div class="summary-card" matTooltip="Total des bons de commande">
+      <div class="summary-icon icon-indigo"><mat-icon>shopping_cart</mat-icon></div>
+      <div class="summary-info">
+        <span class="summary-value">{{ dataSource.data.length }}</span>
+        <span class="summary-label">Total bons</span>
+      </div>
+    </div>
+    <div class="summary-card" matTooltip="Bons envoyés au fournisseur">
+      <div class="summary-icon icon-purple"><mat-icon>send</mat-icon></div>
+      <div class="summary-info">
+        <span class="summary-value">{{ getCountByStatut('envoyee') }}</span>
+        <span class="summary-label">Envoyés</span>
+      </div>
+    </div>
+    <div class="summary-card" matTooltip="En réception partielle">
+      <div class="summary-icon icon-orange"><mat-icon>local_shipping</mat-icon></div>
+      <div class="summary-info">
+        <span class="summary-value">{{ getCountByStatut('recue_partiel') }}</span>
+        <span class="summary-label">Réception part.</span>
+      </div>
+    </div>
+    <div class="summary-card" matTooltip="Entièrement réceptionnés">
+      <div class="summary-icon icon-green"><mat-icon>inventory</mat-icon></div>
+      <div class="summary-info">
+        <span class="summary-value">{{ getCountByStatut('recue') }}</span>
+        <span class="summary-label">Reçus</span>
+      </div>
+    </div>
+    <div class="summary-card" matTooltip="Montant total des commandes">
+      <div class="summary-icon icon-blue"><mat-icon>account_balance_wallet</mat-icon></div>
+      <div class="summary-info">
+        <span class="summary-value">{{ getMontantTotal() | fcfa }}</span>
+        <span class="summary-label">Montant total</span>
+      </div>
+    </div>
+  </div>
+
+  <mat-card class="table-card">
+    <div class="table-toolbar">
+      <mat-form-field appearance="outline" class="search-field">
+        <mat-icon matPrefix>search</mat-icon>
+        <mat-label>Rechercher un bon</mat-label>
+        <input matInput [(ngModel)]="searchValue" (ngModelChange)="applyFilter()" placeholder="Référence, fournisseur, statut...">
+        @if (searchValue) {
+          <button matSuffix mat-icon-button (click)="searchValue = ''; applyFilter()"><mat-icon>close</mat-icon></button>
+        }
+      </mat-form-field>
+      <span class="toolbar-spacer"></span>
+      <span class="result-count"><mat-icon>filter_list</mat-icon> {{ dataSource.filteredData.length }} bon(s)</span>
+    </div>
+
+    <div class="table-responsive">
+      <table mat-table [dataSource]="dataSource" matSort class="full-width bon-table">
+        <ng-container matColumnDef="reference">
+          <th mat-header-cell *matHeaderCellDef mat-sort-header>Référence</th>
+          <td mat-cell *matCellDef="let b">
+            <a [routerLink]="['/bons-commande', b.id]" class="ref-link"><code class="ref-code">{{ b.reference }}</code></a>
+          </td>
+        </ng-container>
+        <ng-container matColumnDef="fournisseurNom">
+          <th mat-header-cell *matHeaderCellDef mat-sort-header>Fournisseur</th>
+          <td mat-cell *matCellDef="let b"><span class="client-name">{{ b.fournisseurNom || '-' }}</span></td>
+        </ng-container>
+        <ng-container matColumnDef="montantTotal">
+          <th mat-header-cell *matHeaderCellDef mat-sort-header>Montant</th>
+          <td mat-cell *matCellDef="let b"><span class="montant-value">{{ b.montantTotal | fcfa }}</span></td>
+        </ng-container>
+        <ng-container matColumnDef="statut">
+          <th mat-header-cell *matHeaderCellDef mat-sort-header>Statut</th>
+          <td mat-cell *matCellDef="let b">
+            <span [class]="getStatutBadge(b.statut).cssClass" [matTooltip]="getStatutBadge(b.statut).tooltip">
+              <mat-icon class="status-icon">{{ getStatutBadge(b.statut).icon }}</mat-icon>
+              {{ getStatutBadge(b.statut).label }}
+            </span>
+          </td>
+        </ng-container>
+        <ng-container matColumnDef="dateBonCommande">
+          <th mat-header-cell *matHeaderCellDef mat-sort-header>Date</th>
+          <td mat-cell *matCellDef="let b"><span class="date-value">{{ b.dateBonCommande | date:'dd/MM/yyyy' }}</span></td>
+        </ng-container>
+        <ng-container matColumnDef="actions">
+          <th mat-header-cell *matHeaderCellDef>Actions</th>
+          <td mat-cell *matCellDef="let b">
+            <div class="actions-cell">
+              <a mat-icon-button matTooltip="Voir le détail" [routerLink]="['/bons-commande', b.id]" class="action-btn action-view"><mat-icon>visibility</mat-icon></a>
+              @if (b.statut === 'brouillon') {
+                <a mat-icon-button matTooltip="Modifier" [routerLink]="['/bons-commande', b.id, 'edit']" class="action-btn action-edit"><mat-icon>edit</mat-icon></a>
+              }
+            </div>
+          </td>
+        </ng-container>
+        <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+        <tr mat-row *matRowDef="let row; columns: displayedColumns;" class="bon-row"></tr>
+      </table>
+    </div>
+
+    @if (!loading && dataSource.filteredData.length === 0) {
+      <div class="empty-state">
+        <mat-icon>shopping_cart</mat-icon>
+        <h3>Aucun bon de commande trouvé</h3>
+        <p>{{ searchValue ? 'Aucun résultat pour "' + searchValue + '"' : 'Commencez par créer un bon de commande.' }}</p>
+        @if (!searchValue) {
+          <a mat-flat-button class="btn-new empty-state-action" routerLink="/bons-commande/new"><mat-icon>add</mat-icon> Créer un bon</a>
+        }
+      </div>
+    }
+    <mat-paginator [pageSizeOptions]="[10, 25, 50]" showFirstLastButtons />
+  </mat-card>
+</div>

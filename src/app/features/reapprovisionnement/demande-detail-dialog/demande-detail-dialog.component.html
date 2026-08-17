@@ -1,0 +1,133 @@
+<h2 mat-dialog-title>Détails de la demande</h2>
+
+<mat-dialog-content>
+  <!-- Product Info Section -->
+  <div class="detail-section">
+    <h3 class="section-title">
+      <mat-icon>inventory_2</mat-icon>
+      Informations produit
+    </h3>
+    <div class="detail-grid">
+      <div class="detail-row">
+        <span class="label">Nom :</span>
+        <span class="value">{{ demande.produitNom }}</span>
+      </div>
+      @if (demande.produitDescription) {
+        <div class="detail-row">
+          <span class="label">Description :</span>
+          <span class="value">{{ demande.produitDescription }}</span>
+        </div>
+      }
+      <div class="detail-row">
+        <span class="label">Stock actuel :</span>
+        <span class="value" [class.stock-low]="demande.quantiteStock <= demande.seuilAlerte">
+          {{ demande.quantiteStock }}
+        </span>
+      </div>
+      <div class="detail-row">
+        <span class="label">Seuil d'alerte :</span>
+        <span class="value">{{ demande.seuilAlerte }}</span>
+      </div>
+      @if (demande.prixUnitaire) {
+        <div class="detail-row">
+          <span class="label">Prix unitaire :</span>
+          <span class="value">{{ demande.prixUnitaire | fcfa }}</span>
+        </div>
+      }
+    </div>
+  </div>
+
+  <!-- Demande Info Section -->
+  <div class="detail-section">
+    <h3 class="section-title">
+      <mat-icon>description</mat-icon>
+      Informations demande
+    </h3>
+    <div class="detail-grid">
+      <div class="detail-row">
+        <span class="label">Demandeur :</span>
+        <span class="value">{{ demande.demandeurNom }}</span>
+      </div>
+      <div class="detail-row">
+        <span class="label">Quantité demandée :</span>
+        <span class="value highlight">{{ demande.quantiteDemandee }}</span>
+      </div>
+      @if (demande.quantiteReapprovisionnee) {
+        <div class="detail-row">
+          <span class="label">Quantité réapprovisionnée :</span>
+          <span class="value">{{ demande.quantiteReapprovisionnee }}</span>
+        </div>
+      }
+      <div class="detail-row">
+        <span class="label">Statut :</span>
+        <span [class]="getStatusBadge(demande.statut).cssClass">
+          {{ getStatusBadge(demande.statut).label }}
+        </span>
+      </div>
+      @if (demande.motif) {
+        <div class="detail-row">
+          <span class="label">Motif :</span>
+          <span class="value">{{ demande.motif }}</span>
+        </div>
+      }
+      <div class="detail-row">
+        <span class="label">Date de demande :</span>
+        <span class="value">{{ demande.dateDemande | date:'dd/MM/yyyy HH:mm' }}</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Validation Info Section -->
+  @if (demande.dateValidation || demande.validateurNom) {
+    <div class="detail-section">
+      <h3 class="section-title">
+        <mat-icon>gavel</mat-icon>
+        Informations validation
+      </h3>
+      <div class="detail-grid">
+        @if (demande.validateurNom) {
+          <div class="detail-row">
+            <span class="label">Validateur :</span>
+            <span class="value">{{ demande.validateurNom }}</span>
+          </div>
+        }
+        @if (demande.dateValidation) {
+          <div class="detail-row">
+            <span class="label">Date de validation :</span>
+            <span class="value">{{ demande.dateValidation | date:'dd/MM/yyyy HH:mm' }}</span>
+          </div>
+        }
+        @if (demande.notes) {
+          <div class="detail-row">
+            <span class="label">Notes :</span>
+            <span class="value">{{ demande.notes }}</span>
+          </div>
+        }
+      </div>
+    </div>
+  }
+
+  <!-- Reception Info Section -->
+  @if (demande.dateReception) {
+    <div class="detail-section">
+      <h3 class="section-title">
+        <mat-icon>local_shipping</mat-icon>
+        Informations réception
+      </h3>
+      <div class="detail-grid">
+        <div class="detail-row">
+          <span class="label">Date de réception :</span>
+          <span class="value">{{ demande.dateReception | date:'dd/MM/yyyy HH:mm' }}</span>
+        </div>
+        <div class="detail-row">
+          <span class="label">Quantité reçue :</span>
+          <span class="value">{{ demande.quantiteReapprovisionnee }}</span>
+        </div>
+      </div>
+    </div>
+  }
+</mat-dialog-content>
+
+<mat-dialog-actions align="end">
+  <button mat-flat-button mat-dialog-close>Fermer</button>
+</mat-dialog-actions>

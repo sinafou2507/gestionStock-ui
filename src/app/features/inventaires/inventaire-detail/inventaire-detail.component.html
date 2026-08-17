@@ -1,0 +1,156 @@
+<div class="inventaire-detail-page">
+  <div class="page-header">
+    <div class="page-header-left">
+      <button mat-icon-button routerLink="/inventaires" matTooltip="Retour à la liste">
+        <mat-icon>arrow_back</mat-icon>
+      </button>
+      @if (inventaire) {
+        <h1>Inventaire {{ inventaire.reference }}</h1>
+        <span [class]="getStatutBadge(inventaire.statut).cssClass">
+          {{ getStatutBadge(inventaire.statut).label }}
+        </span>
+      }
+    </div>
+    @if (inventaire && isEditable) {
+      <div class="page-header-actions">
+        <button mat-stroked-button (click)="saveLignes()" [disabled]="saving"
+                matTooltip="Sauvegarder les quantités comptées">
+          <mat-icon>save</mat-icon> Sauvegarder
+        </button>
+        <button mat-flat-button color="primary" (click)="valider()" [disabled]="actionLoading"
+                matTooltip="Valider l'inventaire et appliquer les écarts au stock">
+          <mat-icon>check_circle</mat-icon> Valider
+        </button>
+        <button mat-stroked-button color="warn" (click)="annuler()" [disabled]="actionLoading"
+                matTooltip="Annuler l'inventaire">
+          <mat-icon>cancel</mat-icon> Annuler
+        </button>
+      </div>
+    }
+  </div>
+
+  @if (loading) {
+    <mat-card>
+      <p>Chargement...</p>
+    </mat-card>
+  } @else if (inventaire) {
+    <!-- Info Card -->
+    <mat-card class="info-card">
+      <div class="info-grid">
+        <div class="info-row">
+          <span class="info-label">Référence</span>
+          <span class="info-value">{{ inventaire.reference }}</span>
+        </div>
+        <div class="info-row">
+          <span class="info-label">Date début</span>
+          <span class="info-value">{{ inventaire.dateDebut | date:'dd/MM/yyyy à HH:mm' }}</span>
+        </div>
+        @if (inventaire.dateFin) {
+          <div class="info-row">
+            <span class="info-label">Date fin</span>
+            <span class="info-value">{{ inventaire.dateFin | date:'dd/MM/yyyy à HH:mm' }}</span>
+          </div>
+        }
+        <div class="info-row">
+          <span class="info-label">Utilisateur</span>
+          <span class="info-value">{{ inventaire.utilisateurNom || '-' }}</span>
+        </div>
+        @if (inventaire.notes) {
+          <div class="info-row">
+            <span class="info-label">Notes</span>
+            <span class="info-value">{{ inventaire.notes }}</span>
+          </div>
+        }
+        <div class="info-row">
+          <span class="info-label">Produits</span>
+          <span class="info-value">{{ inventaire.nbLignes }}</span>
+        </div>
+        <div class="info-row">
+          <span class="info-label">Écarts</span>
+          <span class="info-value" [class.text-danger]="inventaire.nbEcarts > 0">{{ inventaire.nbEcarts }}</span>
+        </div>
+      </div>
+    </mat-card>
+
+    <!-- Lignes Table -->
+    <mat-card class="lines-card">
+      <h3>Lignes d'inventaire</h3>
+      @if (inventaire.lignes && inventaire.lignes.length > 0) {
+        <div class="table-responsive">
+          <table mat-table [dataSource]="inventaire.lignes" class="full-width">
+            <!-- Produit Column -->
+            <ng-container matColumnDef="produitNom">
+              <th mat-header-cell *matHeaderCellDef>Produit</th>
+              <td mat-cell *matCellDef="let ligne">
+                <strong>{{ ligne.produitNom }}</strong>
+              </td>
+            </ng-container>
+
+            <!-- Quantite Theorique Column -->
+            <ng-container matColumnDef="quantiteTheorique">
+              <th mat-header-cell *matHeaderCellDef>Qté théorique</th>
+              <td mat-cell *matCellDef="let ligne">{{ ligne.quantiteTheorique }}</td>
+            </ng-container>
+
+            <!-- Quantite Comptee Column -->
+            <ng-container matColumnDef="quantiteComptee">
+              <th mat-header-cell *matHeaderCellDef>Qté comptée</th>
+              <td mat-cell *matCellDef="let ligne">
+                @if (isEditable) {
+                  <input type="number" class="inline-input"
+                         [(ngModel)]="ligne.quantiteComptee"
+                         (ngModelChange)="onQuantiteChange(ligne)"
+                         placeholder="--" min="0">
+                } @else {
+                  {{ ligne.quantiteComptee !== null ? ligne.quantiteComptee : '--' }}
+                }
+              </td>
+            </ng-container>
+
+            <!-- Ecart Column -->
+            <ng-container matColumnDef="ecart">
+              <th mat-header-cell *matHeaderCellDef>Écart</th>
+              <td mat-cell *matCellDef="let ligne">
+                <span [class]="getEcartClass(ligne.ecart)" class="ecart-value">
+                  @if (ligne.ecart > 0) { +{{ ligne.ecart }} }
+                  @else { {{ ligne.ecart }} }
+                </span>
+              </td>
+            </ng-container>
+
+            <!-- Notes Column -->
+            <ng-container matColumnDef="notes">
+              <th mat-header-cell *matHeaderCellDef>Notes</th>
+              <td mat-cell *matCellDef="let ligne">
+                @if (isEditable) {
+                  <input type="text" class="inline-input inline-input-wide"
+                         [(ngModel)]="ligne.notes"
+                         placeholder="Notes...">
+                } @else {
+                  {{ ligne.notes || '-' }}
+                }
+              </td>
+            </ng-container>
+
+            <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+            <tr mat-row *matRowDef="let row; columns: displayedColumns;"></tr>
+          </table>
+        </div>
+      } @else {
+        <p class="no-lines">Aucune ligne dans cet inventaire.</p>
+      }
+    </mat-card>
+
+    <!-- Bottom Action Bar (for long lists) -->
+    @if (isEditable && inventaire.lignes && inventaire.lignes.length > 5) {
+      <div class="bottom-action-bar">
+        <button mat-stroked-button (click)="saveLignes()" [disabled]="saving">
+          <mat-icon>save</mat-icon> Sauvegarder
+        </button>
+        <button mat-flat-button color="primary" (click)="valider()" [disabled]="actionLoading">
+          <mat-icon>check_circle</mat-icon> Valider
+        </button>
+      </div>
+    }
+  }
+</div>

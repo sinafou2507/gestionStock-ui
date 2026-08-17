@@ -1,0 +1,137 @@
+<div class="audit-page">
+  <div class="page-header">
+    <div class="page-header-left">
+      <mat-icon class="page-icon">security</mat-icon>
+      <div>
+        <h1>{{ ts.t('audit.title') }}</h1>
+        <p class="page-subtitle">Traçabilité de toutes les opérations</p>
+      </div>
+    </div>
+    <div class="page-header-actions">
+      <button mat-stroked-button (click)="printList()" matTooltip="Imprimer la liste avec le logo MAHAMANE MULTI SERVICES" class="btn-print">
+        <mat-icon>print</mat-icon> Imprimer
+      </button>
+      <button mat-stroked-button (click)="exportCsv()" matTooltip="Exporter les données en fichier CSV" class="btn-csv">
+        <mat-icon>download</mat-icon> CSV
+      </button>
+    </div>
+  </div>
+
+  <!-- KPI Summary Cards -->
+  <div class="summary-cards">
+    <div class="summary-card" matTooltip="Nombre total d'opérations enregistrées">
+      <div class="summary-icon icon-slate">
+        <mat-icon>security</mat-icon>
+      </div>
+      <div class="summary-info">
+        <span class="summary-value">{{ dataSource.data.length }}</span>
+        <span class="summary-label">Total entrées</span>
+      </div>
+    </div>
+    <div class="summary-card" matTooltip="Opérations effectuées aujourd'hui">
+      <div class="summary-icon icon-blue">
+        <mat-icon>today</mat-icon>
+      </div>
+      <div class="summary-info">
+        <span class="summary-value">{{ getTodayCount() }}</span>
+        <span class="summary-label">Aujourd'hui</span>
+      </div>
+    </div>
+    <div class="summary-card" matTooltip="Opérations des 7 derniers jours">
+      <div class="summary-icon icon-green">
+        <mat-icon>date_range</mat-icon>
+      </div>
+      <div class="summary-info">
+        <span class="summary-value">{{ getWeekCount() }}</span>
+        <span class="summary-label">Cette semaine</span>
+      </div>
+    </div>
+  </div>
+
+  <mat-card class="table-card">
+    <div class="table-toolbar">
+      <mat-form-field appearance="outline" class="search-field">
+        <mat-icon matPrefix>search</mat-icon>
+        <mat-label>Rechercher</mat-label>
+        <input matInput [(ngModel)]="searchValue" (ngModelChange)="applyFilter()"
+               placeholder="Action, entité, utilisateur...">
+        @if (searchValue) {
+          <button matSuffix mat-icon-button (click)="searchValue = ''; applyFilter()">
+            <mat-icon>close</mat-icon>
+          </button>
+        }
+      </mat-form-field>
+      <span class="toolbar-spacer"></span>
+      <span class="result-count">
+        <mat-icon>filter_list</mat-icon>
+        {{ dataSource.filteredData.length }} action(s)
+      </span>
+    </div>
+
+    <div class="table-responsive">
+      <table mat-table [dataSource]="dataSource" matSort class="full-width audit-table">
+        <ng-container matColumnDef="dateAction">
+          <th mat-header-cell *matHeaderCellDef mat-sort-header matTooltip="Date et heure de l'opération">Date</th>
+          <td mat-cell *matCellDef="let a">
+            <div class="date-cell">
+              <span class="date-value">{{ a.dateAction | date:'dd/MM/yyyy' }}</span>
+              <span class="time-value">{{ a.dateAction | date:'HH:mm' }}</span>
+            </div>
+          </td>
+        </ng-container>
+
+        <ng-container matColumnDef="action">
+          <th mat-header-cell *matHeaderCellDef mat-sort-header matTooltip="Type d'opération effectuée">Action</th>
+          <td mat-cell *matCellDef="let a">
+            <span class="action-badge" [ngClass]="getActionBadgeClass(a.action)">
+              <mat-icon class="action-badge-icon">{{ getActionIcon(a.action) }}</mat-icon>
+              {{ formatAction(a.action) }}
+            </span>
+          </td>
+        </ng-container>
+
+        <ng-container matColumnDef="entite">
+          <th mat-header-cell *matHeaderCellDef mat-sort-header matTooltip="Objet concerné par l'opération">Entité</th>
+          <td mat-cell *matCellDef="let a">
+            <span class="entity-badge">{{ a.entite }}</span>
+            @if (a.entiteId) {
+              <span class="entity-id">#{{ a.entiteId }}</span>
+            }
+          </td>
+        </ng-container>
+
+        <ng-container matColumnDef="utilisateurNom">
+          <th mat-header-cell *matHeaderCellDef mat-sort-header matTooltip="Utilisateur ayant effectué l'opération">Utilisateur</th>
+          <td mat-cell *matCellDef="let a">
+            <div class="user-cell">
+              <div class="user-avatar">{{ (a.utilisateurNom || '?').charAt(0).toUpperCase() }}</div>
+              <span class="user-name">{{ a.utilisateurNom || '-' }}</span>
+            </div>
+          </td>
+        </ng-container>
+
+        <ng-container matColumnDef="details">
+          <th mat-header-cell *matHeaderCellDef matTooltip="Informations complémentaires sur l'opération">Détails</th>
+          <td mat-cell *matCellDef="let a">
+            <span class="details-text" [matTooltip]="formatDetails(a.details)">
+              {{ formatDetails(a.details) }}
+            </span>
+          </td>
+        </ng-container>
+
+        <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+        <tr mat-row *matRowDef="let row; columns: displayedColumns;" class="audit-row"></tr>
+      </table>
+    </div>
+
+    @if (!loading && dataSource.filteredData.length === 0) {
+      <div class="empty-state">
+        <mat-icon>history</mat-icon>
+        <h3>Aucune action enregistrée</h3>
+        <p>Le journal d'audit est vide pour le moment.</p>
+      </div>
+    }
+
+    <mat-paginator [pageSizeOptions]="[25, 50, 100]" showFirstLastButtons />
+  </mat-card>
+</div>

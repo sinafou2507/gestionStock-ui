@@ -1,0 +1,164 @@
+<div class="inventaire-list-page">
+  <div class="page-header">
+    <div class="page-header-left">
+      <mat-icon class="page-icon">fact_check</mat-icon>
+      <div>
+        <h1>{{ ts.t('inventaires.title') }}</h1>
+        <p class="page-subtitle">Contrôlez et ajustez votre stock physique</p>
+      </div>
+    </div>
+    <div class="page-header-actions">
+      <button mat-stroked-button (click)="printList()" matTooltip="Imprimer la liste avec le logo MAHAMANE MULTI SERVICES" class="btn-print">
+        <mat-icon>print</mat-icon> Imprimer
+      </button>
+      @if (authService.isGerant()) {
+        <button mat-flat-button (click)="createInventaire()" [disabled]="creating"
+                matTooltip="Démarrer un nouvel inventaire physique" class="btn-new">
+          <mat-icon>add</mat-icon> {{ ts.t('inventaires.add') }}
+        </button>
+      }
+    </div>
+  </div>
+
+  <!-- KPI Summary Cards -->
+  <div class="summary-cards">
+    <div class="summary-card" matTooltip="Nombre total d'inventaires réalisés">
+      <div class="summary-icon icon-emerald">
+        <mat-icon>fact_check</mat-icon>
+      </div>
+      <div class="summary-info">
+        <span class="summary-value">{{ dataSource.data.length }}</span>
+        <span class="summary-label">Total inventaires</span>
+      </div>
+    </div>
+    <div class="summary-card" matTooltip="Inventaires en cours de comptage">
+      <div class="summary-icon icon-orange">
+        <mat-icon>pending_actions</mat-icon>
+      </div>
+      <div class="summary-info">
+        <span class="summary-value">{{ getEnCoursCount() }}</span>
+        <span class="summary-label">En cours</span>
+      </div>
+    </div>
+    <div class="summary-card" matTooltip="Inventaires terminés et écarts appliqués au stock">
+      <div class="summary-icon icon-green">
+        <mat-icon>check_circle</mat-icon>
+      </div>
+      <div class="summary-info">
+        <span class="summary-value">{{ getValideCount() }}</span>
+        <span class="summary-label">Validés</span>
+      </div>
+    </div>
+  </div>
+
+  <mat-card class="table-card">
+    <!-- Search Toolbar -->
+    <div class="table-toolbar">
+      <mat-form-field appearance="outline" class="search-field">
+        <mat-icon matPrefix>search</mat-icon>
+        <mat-label>Rechercher un inventaire</mat-label>
+        <input matInput [(ngModel)]="searchValue" (ngModelChange)="applyFilter()"
+               placeholder="Référence, utilisateur, statut...">
+        @if (searchValue) {
+          <button matSuffix mat-icon-button (click)="searchValue = ''; applyFilter()">
+            <mat-icon>close</mat-icon>
+          </button>
+        }
+      </mat-form-field>
+
+      <span class="toolbar-spacer"></span>
+      <span class="result-count">
+        <mat-icon>filter_list</mat-icon>
+        {{ dataSource.filteredData.length }} inventaire(s)
+      </span>
+    </div>
+
+    <div class="table-responsive">
+      <table mat-table [dataSource]="dataSource" matSort class="full-width inventaire-table">
+        <!-- Reference Column -->
+        <ng-container matColumnDef="reference">
+          <th mat-header-cell *matHeaderCellDef mat-sort-header matTooltip="Référence unique de l'inventaire">Référence</th>
+          <td mat-cell *matCellDef="let inv">
+            <a [routerLink]="['/inventaires', inv.id]" class="ref-link">
+              <code class="ref-code">{{ inv.reference }}</code>
+            </a>
+          </td>
+        </ng-container>
+
+        <!-- Statut Column -->
+        <ng-container matColumnDef="statut">
+          <th mat-header-cell *matHeaderCellDef mat-sort-header matTooltip="Statut de l'inventaire">Statut</th>
+          <td mat-cell *matCellDef="let inv">
+            <span [class]="getStatutBadge(inv.statut).cssClass" [matTooltip]="getStatutBadge(inv.statut).tooltip">
+              <mat-icon class="status-icon">{{ getStatutBadge(inv.statut).icon }}</mat-icon>
+              {{ getStatutBadge(inv.statut).label }}
+            </span>
+          </td>
+        </ng-container>
+
+        <!-- Date Debut Column -->
+        <ng-container matColumnDef="dateDebut">
+          <th mat-header-cell *matHeaderCellDef mat-sort-header matTooltip="Date de début de l'inventaire">Date début</th>
+          <td mat-cell *matCellDef="let inv">
+            <span class="date-value">{{ inv.dateDebut | date:'dd/MM/yyyy HH:mm' }}</span>
+          </td>
+        </ng-container>
+
+        <!-- Utilisateur Column -->
+        <ng-container matColumnDef="utilisateurNom">
+          <th mat-header-cell *matHeaderCellDef mat-sort-header matTooltip="Utilisateur ayant réalisé l'inventaire">Utilisateur</th>
+          <td mat-cell *matCellDef="let inv">
+            <span class="user-name">{{ inv.utilisateurNom || '-' }}</span>
+          </td>
+        </ng-container>
+
+        <!-- Nb Lignes Column -->
+        <ng-container matColumnDef="nbLignes">
+          <th mat-header-cell *matHeaderCellDef mat-sort-header matTooltip="Nombre de produits dans l'inventaire">Produits</th>
+          <td mat-cell *matCellDef="let inv">
+            <span class="count-value">{{ inv.nbLignes }}</span>
+          </td>
+        </ng-container>
+
+        <!-- Nb Ecarts Column -->
+        <ng-container matColumnDef="nbEcarts">
+          <th mat-header-cell *matHeaderCellDef mat-sort-header matTooltip="Nombre d'écarts détectés">Écarts</th>
+          <td mat-cell *matCellDef="let inv">
+            <span class="ecart-value" [class.ecart-danger]="inv.nbEcarts > 0">{{ inv.nbEcarts }}</span>
+          </td>
+        </ng-container>
+
+        <!-- Actions Column -->
+        <ng-container matColumnDef="actions">
+          <th mat-header-cell *matHeaderCellDef>Actions</th>
+          <td mat-cell *matCellDef="let inv">
+            <div class="actions-cell">
+              <a mat-icon-button [routerLink]="['/inventaires', inv.id]" matTooltip="Voir le détail de l'inventaire" class="action-btn action-view">
+                <mat-icon>visibility</mat-icon>
+              </a>
+            </div>
+          </td>
+        </ng-container>
+
+        <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+        <tr mat-row *matRowDef="let row; columns: displayedColumns;" class="inventaire-row"></tr>
+      </table>
+    </div>
+
+    @if (!loading && dataSource.filteredData.length === 0) {
+      <div class="empty-state">
+        <mat-icon>fact_check</mat-icon>
+        <h3>Aucun inventaire trouvé</h3>
+        <p>{{ searchValue ? 'Aucun résultat pour "' + searchValue + '"' : 'Aucun inventaire n\'a encore été réalisé.' }}</p>
+        @if (!searchValue && authService.isGerant()) {
+          <button mat-flat-button class="btn-new empty-state-action"
+                  (click)="createInventaire()" [disabled]="creating">
+            <mat-icon>add</mat-icon> Démarrer un inventaire
+          </button>
+        }
+      </div>
+    }
+
+    <mat-paginator [pageSizeOptions]="[10, 25, 50]" showFirstLastButtons />
+  </mat-card>
+</div>

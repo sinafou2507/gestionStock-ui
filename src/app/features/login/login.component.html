@@ -1,0 +1,182 @@
+<div class="login-page">
+  <!-- Left Panel - Branding -->
+  <div class="brand-panel">
+    <div class="brand-overlay"></div>
+    <div class="brand-content">
+      <img src="assets/images/logo.jpeg" alt="Logo" class="brand-logo">
+      <h1 class="brand-name">MAHAMANE</h1>
+      <h2 class="brand-sub">MULTI SERVICES</h2>
+      <div class="brand-divider"></div>
+      <p class="brand-slogan">Votre Satisfaction, Notre Priorité !</p>
+
+      <div class="brand-features">
+        <div class="feature-item">
+          <mat-icon>inventory_2</mat-icon>
+          <span>Gestion de stock en temps réel</span>
+        </div>
+        <div class="feature-item">
+          <mat-icon>receipt_long</mat-icon>
+          <span>Facturation et suivi clients</span>
+        </div>
+        <div class="feature-item">
+          <mat-icon>insights</mat-icon>
+          <span>Tableaux de bord et rapports</span>
+        </div>
+        <div class="feature-item">
+          <mat-icon>notifications_active</mat-icon>
+          <span>Alertes et réapprovisionnement</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Decorative circles -->
+    <div class="deco-circle deco-1"></div>
+    <div class="deco-circle deco-2"></div>
+    <div class="deco-circle deco-3"></div>
+  </div>
+
+  <!-- Right Panel - Login Form -->
+  <div class="form-panel">
+    <div class="form-wrapper">
+      <!-- Mobile logo (hidden on desktop) -->
+      <div class="mobile-logo">
+        <img src="assets/images/logo.jpeg" alt="Logo">
+        <span>MAHAMANE MULTI SERVICES</span>
+      </div>
+
+      <div class="form-header">
+        <h1>Connexion</h1>
+        <p>Accédez à votre espace de gestion</p>
+      </div>
+
+      <form (ngSubmit)="onSubmit()" class="login-form">
+        <div class="input-group">
+          <label for="email">Adresse email</label>
+          <div class="input-wrapper" [class.focused]="emailFocused" [class.filled]="email">
+            <mat-icon class="input-icon">alternate_email</mat-icon>
+            <input id="email" type="email"
+                   [(ngModel)]="email" name="email"
+                   placeholder="votre@email.com"
+                   (focus)="emailFocused = true"
+                   (blur)="emailFocused = false"
+                   required>
+          </div>
+        </div>
+
+        <div class="input-group">
+          <label for="password">Mot de passe</label>
+          <div class="input-wrapper" [class.focused]="passwordFocused" [class.filled]="password">
+            <mat-icon class="input-icon">lock_outline</mat-icon>
+            <input id="password"
+                   [type]="hidePassword ? 'password' : 'text'"
+                   [(ngModel)]="password" name="password"
+                   placeholder="Entrez votre mot de passe"
+                   (focus)="passwordFocused = true"
+                   (blur)="passwordFocused = false"
+                   required>
+            <button type="button" class="toggle-password" (click)="hidePassword = !hidePassword">
+              <mat-icon>{{ hidePassword ? 'visibility_off' : 'visibility' }}</mat-icon>
+            </button>
+          </div>
+        </div>
+
+        <button type="submit" class="login-btn" [disabled]="loading" [class.loading]="loading">
+          @if (loading) {
+            <div class="spinner"></div>
+            <span>Connexion en cours...</span>
+          } @else {
+            <span>Se connecter</span>
+            <mat-icon>arrow_forward</mat-icon>
+          }
+        </button>
+      </form>
+
+      @if (errorMessage) {
+        <div class="error-message">
+          <mat-icon>error_outline</mat-icon>
+          <span>{{ errorMessage }}</span>
+        </div>
+      }
+
+      <div class="form-footer">
+        <div class="footer-divider">
+          <span>Comptes de démonstration</span>
+        </div>
+        <div class="demo-accounts">
+          <button type="button" class="demo-btn gerant" (click)="fillDemo('admin@stock.com', 'admin123')">
+            <mat-icon>admin_panel_settings</mat-icon>
+            <div class="demo-info">
+              <span class="demo-role">Gérant</span>
+              <span class="demo-email">admin&#64;stock.com</span>
+            </div>
+            <mat-icon class="demo-arrow">chevron_right</mat-icon>
+          </button>
+          <button type="button" class="demo-btn employe" (click)="fillDemo('employe@stock.com', 'employe123')">
+            <mat-icon>person</mat-icon>
+            <div class="demo-info">
+              <span class="demo-role">Employé</span>
+              <span class="demo-email">employe&#64;stock.com</span>
+            </div>
+            <mat-icon class="demo-arrow">chevron_right</mat-icon>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <p class="copyright">&copy; {{ currentYear }} Mahamane Multi Services. Tous droits réservés.</p>
+  </div>
+</div>
+
+<!-- Welcome Overlay -->
+@if (showWelcome) {
+  <div class="welcome-overlay">
+    <div class="welcome-particles">
+      <div class="particle p1"></div>
+      <div class="particle p2"></div>
+      <div class="particle p3"></div>
+      <div class="particle p4"></div>
+      <div class="particle p5"></div>
+      <div class="particle p6"></div>
+    </div>
+
+    <div class="welcome-content">
+      <div class="welcome-logo-ring">
+        <div class="ring ring-outer"></div>
+        <div class="ring ring-inner"></div>
+        <img src="assets/images/logo.jpeg" alt="Logo" class="welcome-logo">
+      </div>
+
+      <div class="welcome-check">
+        <mat-icon>check_circle</mat-icon>
+      </div>
+
+      <h1 class="welcome-greeting">{{ greeting }},</h1>
+      <h2 class="welcome-name">{{ welcomeName }}</h2>
+
+      <div class="welcome-divider"></div>
+
+      <div class="welcome-meta">
+        <div class="meta-item">
+          <mat-icon>badge</mat-icon>
+          <span>{{ welcomeRole }}</span>
+        </div>
+        <div class="meta-separator"></div>
+        <div class="meta-item">
+          <mat-icon>calendar_today</mat-icon>
+          <span>{{ welcomeDate }}</span>
+        </div>
+        <div class="meta-separator"></div>
+        <div class="meta-item">
+          <mat-icon>schedule</mat-icon>
+          <span>{{ welcomeTime }}</span>
+        </div>
+      </div>
+
+      <p class="welcome-message">Redirection vers votre tableau de bord...</p>
+
+      <div class="welcome-progress">
+        <div class="progress-bar"></div>
+      </div>
+    </div>
+  </div>
+}

@@ -1,0 +1,137 @@
+<div class="profil-page">
+  @if (profil) {
+    <!-- Profile Header -->
+    <div class="profile-header">
+      <div class="avatar">
+        <span>{{ getInitials() }}</span>
+      </div>
+      <div class="header-info">
+        <h1>{{ profil.nom }}</h1>
+        <p class="header-email">{{ profil.email }}</p>
+        <div class="header-meta">
+          <span class="badge" [class.badge-gerant]="profil.role === 'gerant'" [class.badge-employe]="profil.role !== 'gerant'">
+            <mat-icon>{{ profil.role === 'gerant' ? 'admin_panel_settings' : 'person' }}</mat-icon>
+            {{ profil.role === 'gerant' ? 'Gerant' : 'Employe' }}
+          </span>
+          <span class="meta-separator"></span>
+          <span class="member-since">
+            <mat-icon>calendar_today</mat-icon>
+            Membre depuis {{ profil.dateCreation | date:'longDate' }}
+          </span>
+        </div>
+      </div>
+    </div>
+
+    <div class="profil-grid">
+      <!-- Info Card -->
+      <mat-card class="profil-card">
+        <div class="card-header">
+          <div class="card-icon info-icon">
+            <mat-icon>person_outline</mat-icon>
+          </div>
+          <div>
+            <h3>{{ ts.t('profil.info') }}</h3>
+            <p class="card-subtitle">Modifiez vos informations de compte</p>
+          </div>
+        </div>
+
+        <div class="card-body">
+          <mat-form-field appearance="outline">
+            <mat-label>Nom complet</mat-label>
+            <input matInput [(ngModel)]="nom" placeholder="Votre nom">
+            <mat-icon matPrefix>badge</mat-icon>
+          </mat-form-field>
+
+          <mat-form-field appearance="outline">
+            <mat-label>Email</mat-label>
+            <input matInput [(ngModel)]="email" type="email" placeholder="Votre email">
+            <mat-icon matPrefix>email</mat-icon>
+          </mat-form-field>
+
+          <button mat-flat-button color="primary" (click)="saveInfo()" [disabled]="saving" class="save-btn">
+            @if (saving) {
+              <mat-icon class="spin">sync</mat-icon>
+              Enregistrement...
+            } @else {
+              <mat-icon>save</mat-icon>
+              Enregistrer les modifications
+            }
+          </button>
+        </div>
+      </mat-card>
+
+      <!-- Password Card -->
+      <mat-card class="profil-card">
+        <div class="card-header">
+          <div class="card-icon security-icon">
+            <mat-icon>shield</mat-icon>
+          </div>
+          <div>
+            <h3>{{ ts.t('profil.password') }}</h3>
+            <p class="card-subtitle">Mettez a jour votre mot de passe</p>
+          </div>
+        </div>
+
+        <div class="card-body">
+          <mat-form-field appearance="outline">
+            <mat-label>Ancien mot de passe</mat-label>
+            <input matInput [(ngModel)]="oldPassword" [type]="showOldPwd ? 'text' : 'password'">
+            <mat-icon matPrefix>vpn_key</mat-icon>
+            <button mat-icon-button matSuffix (click)="showOldPwd = !showOldPwd" type="button">
+              <mat-icon>{{ showOldPwd ? 'visibility_off' : 'visibility' }}</mat-icon>
+            </button>
+          </mat-form-field>
+
+          <mat-form-field appearance="outline">
+            <mat-label>Nouveau mot de passe</mat-label>
+            <input matInput [(ngModel)]="newPassword" [type]="showNewPwd ? 'text' : 'password'">
+            <mat-icon matPrefix>lock_open</mat-icon>
+            <button mat-icon-button matSuffix (click)="showNewPwd = !showNewPwd" type="button">
+              <mat-icon>{{ showNewPwd ? 'visibility_off' : 'visibility' }}</mat-icon>
+            </button>
+            @if (newPassword) {
+              <mat-hint>
+                <span class="pwd-strength" [class]="getPasswordStrengthClass()">
+                  {{ getPasswordStrengthLabel() }}
+                </span>
+              </mat-hint>
+            }
+          </mat-form-field>
+
+          <mat-form-field appearance="outline">
+            <mat-label>Confirmer le mot de passe</mat-label>
+            <input matInput [(ngModel)]="confirmPassword" [type]="showConfirmPwd ? 'text' : 'password'">
+            <mat-icon matPrefix>lock</mat-icon>
+            <button mat-icon-button matSuffix (click)="showConfirmPwd = !showConfirmPwd" type="button">
+              <mat-icon>{{ showConfirmPwd ? 'visibility_off' : 'visibility' }}</mat-icon>
+            </button>
+          </mat-form-field>
+
+          @if (newPassword && confirmPassword && newPassword !== confirmPassword) {
+            <div class="error-hint">
+              <mat-icon>error_outline</mat-icon>
+              Les mots de passe ne correspondent pas
+            </div>
+          }
+
+          @if (newPassword && confirmPassword && newPassword === confirmPassword) {
+            <div class="success-hint">
+              <mat-icon>check_circle_outline</mat-icon>
+              Les mots de passe correspondent
+            </div>
+          }
+
+          <button mat-flat-button color="warn" (click)="savePassword()" [disabled]="savingPassword || (newPassword !== confirmPassword)" class="save-btn">
+            @if (savingPassword) {
+              <mat-icon class="spin">sync</mat-icon>
+              Modification...
+            } @else {
+              <mat-icon>security</mat-icon>
+              Changer le mot de passe
+            }
+          </button>
+        </div>
+      </mat-card>
+    </div>
+  }
+</div>

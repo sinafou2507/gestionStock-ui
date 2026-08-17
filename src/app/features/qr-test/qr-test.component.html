@@ -1,0 +1,69 @@
+<div class="qr-page">
+
+  <header class="qr-header">
+    <button class="btn-back" (click)="ouvrirCaisse()">
+      <span class="material-icons">point_of_sale</span>
+      Aller à la Caisse
+    </button>
+    <h1>QR Codes de test</h1>
+    <span class="subtitle">Scannez avec l'écran Caisse</span>
+  </header>
+
+  @if (loading()) {
+    <div class="loading">
+      <div class="spinner"></div>
+      <p>Chargement des lots…</p>
+    </div>
+  } @else if (lots().length === 0) {
+    <div class="empty">
+      <span class="material-icons">inventory_2</span>
+      <p>Aucun lot disponible. Créez des entrées de stock d'abord.</p>
+    </div>
+  } @else {
+
+    <!-- Vue grand écran : grand QR à gauche + liste à droite -->
+    <div class="qr-layout">
+
+      <!-- Grand QR sélectionné -->
+      <div class="qr-spotlight">
+        @if (selected()) {
+          <div class="spotlight-card">
+            <img [src]="selected()!.qrDataUrl" [alt]="selected()!.reference" class="qr-big">
+            <div class="spotlight-info">
+              <h2>{{ selected()!.produitNom }}</h2>
+              <code class="ref-code">{{ selected()!.reference }}</code>
+              <div class="spotlight-meta">
+                <span>Lot du {{ selected()!.dateLotFormatted }}</span>
+                <span>{{ selected()!.quantiteRestante }} en stock</span>
+                <span>{{ selected()!.prixUnitaire | number:'1.0-0' }} FCFA</span>
+              </div>
+            </div>
+            <p class="scan-instruction">
+              <span class="material-icons">smartphone</span>
+              Pointez la caméra de la caisse sur ce QR code
+            </p>
+          </div>
+        }
+      </div>
+
+      <!-- Liste des lots -->
+      <div class="qr-list">
+        <p class="list-title">{{ lots().length }} lot{{ lots().length > 1 ? 's' : '' }} disponible{{ lots().length > 1 ? 's' : '' }}</p>
+        @for (lot of lots(); track lot.id) {
+          <div class="lot-row" [class.active]="selected()?.id === lot.id" (click)="select(lot)">
+            <img [src]="lot.qrDataUrl" [alt]="lot.reference" class="qr-thumb">
+            <div class="lot-info">
+              <span class="lot-nom">{{ lot.produitNom }}</span>
+              <code class="lot-ref">{{ lot.reference }}</code>
+              <span class="lot-stock">{{ lot.quantiteRestante }} unités · {{ lot.prixUnitaire | number:'1.0-0' }} FCFA</span>
+            </div>
+            <span class="material-icons check-icon">{{ selected()?.id === lot.id ? 'radio_button_checked' : 'radio_button_unchecked' }}</span>
+          </div>
+        }
+      </div>
+
+    </div>
+
+  }
+
+</div>

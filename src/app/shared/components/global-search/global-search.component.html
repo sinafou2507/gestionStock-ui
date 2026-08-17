@@ -1,0 +1,40 @@
+@if (open()) {
+  <div class="search-overlay" (click)="onOverlayClick($event)" (keydown)="onKeydown($event)">
+    <div class="search-dialog">
+      <div class="search-header">
+        <mat-icon>search</mat-icon>
+        <input #searchInput type="text" [(ngModel)]="query" (ngModelChange)="search()"
+               placeholder="Rechercher produits, mouvements..." autofocus>
+        <span class="search-shortcut">ESC</span>
+      </div>
+
+      @if (results.length > 0) {
+        <div class="search-results">
+          @for (result of results; track result.route) {
+            <button class="search-result-item" (click)="navigate(result)">
+              <mat-icon>{{ result.icon }}</mat-icon>
+              <div class="result-info">
+                <span class="result-title">{{ result.title }}</span>
+                <span class="result-subtitle">{{ result.subtitle }}</span>
+              </div>
+              <span class="result-category">{{ result.category }}</span>
+            </button>
+          }
+        </div>
+      }
+
+      @if (query.length >= 2 && results.length === 0) {
+        <div class="search-empty">
+          <mat-icon>search_off</mat-icon>
+          <span>Aucun resultat pour "{{ query }}"</span>
+        </div>
+      }
+
+      @if (query.length < 2) {
+        <div class="search-hint">
+          <span>Tapez au moins 2 caracteres pour rechercher</span>
+        </div>
+      }
+    </div>
+  </div>
+}

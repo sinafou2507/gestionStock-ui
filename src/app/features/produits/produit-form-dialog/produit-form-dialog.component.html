@@ -1,0 +1,78 @@
+<h2 mat-dialog-title>{{ isEdit ? 'Modifier le produit' : 'Nouveau produit' }}</h2>
+
+<mat-dialog-content>
+  <form class="produit-form" (ngSubmit)="onSave()">
+    <mat-form-field appearance="outline" class="full-width">
+      <mat-label>Nom</mat-label>
+      <input matInput [(ngModel)]="form.nom" name="nom" required placeholder="Nom du produit"
+             #nomInput="ngModel">
+      @if (nomInput.touched && !form.nom.trim()) {
+        <mat-error>Le nom du produit est obligatoire</mat-error>
+      }
+    </mat-form-field>
+
+    <mat-form-field appearance="outline" class="full-width">
+      <mat-label>Description</mat-label>
+      <textarea matInput [(ngModel)]="form.description" name="description"
+                rows="3" placeholder="Description du produit (optionnel)"></textarea>
+    </mat-form-field>
+
+    <mat-form-field appearance="outline" class="full-width">
+      <mat-label>Catégorie</mat-label>
+      <mat-select [(ngModel)]="form.categorieId" name="categorieId">
+        <mat-option [value]="null">Aucune catégorie</mat-option>
+        @for (cat of categories; track cat.id) {
+          <mat-option [value]="cat.id">{{ cat.nom }}</mat-option>
+        }
+      </mat-select>
+    </mat-form-field>
+
+    <div class="form-row">
+      <mat-form-field appearance="outline">
+        <mat-label>Prix Unitaire (FCFA)</mat-label>
+        <input matInput type="number" [(ngModel)]="form.prixUnitaire" name="prixUnitaire"
+               required min="0" placeholder="0" #prixInput="ngModel">
+        @if (prixInput.touched && form.prixUnitaire <= 0) {
+          <mat-error>Le prix doit etre superieur a 0</mat-error>
+        }
+      </mat-form-field>
+
+      <mat-form-field appearance="outline">
+        <mat-label>Stock Quantite</mat-label>
+        <input matInput type="number" [(ngModel)]="form.quantiteStock" name="quantiteStock"
+               required min="0" placeholder="0" [disabled]="isEdit"
+               matTooltip="Non modifiable en edition - utilisez les mouvements pour ajuster le stock">
+      </mat-form-field>
+    </div>
+
+    <div class="form-row">
+      <mat-form-field appearance="outline">
+        <mat-label>Seuil Alerte</mat-label>
+        <input matInput type="number" [(ngModel)]="form.seuilAlerte" name="seuilAlerte"
+               min="0" placeholder="0"
+               matTooltip="Seuil en dessous duquel une alerte sera declenchee">
+      </mat-form-field>
+
+      <mat-form-field appearance="outline">
+        <mat-label>Quantité Réappro</mat-label>
+        <input matInput type="number" [(ngModel)]="form.quantiteReappro" name="quantiteReappro"
+               min="0" placeholder="0"
+               matTooltip="Quantité suggérée pour le réapprovisionnement automatique">
+      </mat-form-field>
+    </div>
+
+    <mat-form-field appearance="outline" class="full-width">
+      <mat-label>Code-barres</mat-label>
+      <input matInput [(ngModel)]="form.codeBarres" name="codeBarres"
+             placeholder="Code-barres (optionnel)"
+             matTooltip="Code-barres EAN/UPC du produit">
+    </mat-form-field>
+  </form>
+</mat-dialog-content>
+
+<mat-dialog-actions align="end">
+  <button mat-button (click)="onCancel()" [disabled]="saving">Annuler</button>
+  <button mat-flat-button color="primary" (click)="onSave()" [disabled]="saving || !isFormValid">
+    {{ saving ? 'Enregistrement...' : (isEdit ? 'Mettre a jour' : 'Creer') }}
+  </button>
+</mat-dialog-actions>

@@ -1,0 +1,95 @@
+<h2 mat-dialog-title>Nouveau Mouvement</h2>
+
+<mat-dialog-content>
+  <form class="form-grid">
+    <mat-form-field appearance="outline" class="full-width">
+      <mat-label>Produit</mat-label>
+      <mat-select [(ngModel)]="form.produitId" name="produitId" required>
+        @for (p of produits; track p.id) {
+          <mat-option [value]="p.id">{{ p.nom }} (Stock: {{ p.quantiteStock }})</mat-option>
+        }
+      </mat-select>
+      @if (form.produitId === 0) {
+        <mat-error>Veuillez sélectionner un produit</mat-error>
+      }
+    </mat-form-field>
+
+    <mat-form-field appearance="outline" class="full-width">
+      <mat-label>Type de mouvement</mat-label>
+      <mat-select [(ngModel)]="form.typeMouvement" name="typeMouvement" required>
+        <mat-option value="sortie">Sortie (Vente)</mat-option>
+        <mat-option value="entree">Entrée (Retour client)</mat-option>
+      </mat-select>
+    </mat-form-field>
+
+    @if (authService.isEmploye() && form.typeMouvement === 'entree') {
+      <div class="info-hint">
+        <mat-icon>info</mat-icon>
+        <span><strong>Note :</strong> En tant qu'employé, les entrées sont limitées aux retours clients.
+        Le motif doit contenir "retour", "client", "remboursement" ou "échange".</span>
+      </div>
+    }
+
+    <mat-form-field appearance="outline" class="full-width">
+      <mat-label>Quantité</mat-label>
+      <input matInput type="number" [(ngModel)]="form.quantite" name="quantite" min="1" required>
+      @if (form.quantite < 1) {
+        <mat-error>La quantité doit être supérieure a 0</mat-error>
+      }
+    </mat-form-field>
+
+    <!-- Stock Preview -->
+    @if (selectedProduit && form.quantite > 0) {
+      <div class="stock-preview">
+        <div class="stock-preview-header">
+          <mat-icon>preview</mat-icon>
+          <span>Aperçu du stock</span>
+        </div>
+        <div class="stock-preview-body">
+          <div class="stock-row">
+            <span class="stock-label">Stock actuel</span>
+            <span class="stock-value-current">{{ selectedProduit.quantiteStock }}</span>
+          </div>
+          <div class="stock-row">
+            <span class="stock-label">{{ form.typeMouvement === 'sortie' ? 'Sortie' : 'Entrée' }}</span>
+            <span [class]="form.typeMouvement === 'sortie' ? 'text-danger' : 'text-success'">
+              {{ form.typeMouvement === 'sortie' ? '-' : '+' }}{{ form.quantite }}
+            </span>
+          </div>
+          <div class="stock-divider"></div>
+          <div class="stock-row stock-result">
+            <span class="stock-label">Stock après</span>
+            <span class="stock-value-after" [class]="stockApresClass">
+              {{ stockApres }}
+            </span>
+          </div>
+        </div>
+        @if (stockApres !== null && stockApres < 0) {
+          <div class="stock-alert stock-alert-danger">
+            <mat-icon>error</mat-icon>
+            <span>Attention : le stock deviendra négatif !</span>
+          </div>
+        }
+        @if (stockApres !== null && stockApres >= 0 && stockApresClass === 'stock-warning') {
+          <div class="stock-alert stock-alert-warning">
+            <mat-icon>warning</mat-icon>
+            <span>Le stock passera en dessous du seuil d'alerte</span>
+          </div>
+        }
+      </div>
+    }
+
+    <mat-form-field appearance="outline" class="full-width">
+      <mat-label>Motif</mat-label>
+      <textarea matInput [(ngModel)]="form.motif" name="motif" rows="2"
+        [placeholder]="form.typeMouvement === 'entree' ? 'Ex: Retour client - produit défectueux' : 'Ex: Vente au comptoir'"></textarea>
+    </mat-form-field>
+  </form>
+</mat-dialog-content>
+
+<mat-dialog-actions align="end">
+  <button mat-button (click)="cancel()">Annuler</button>
+  <button mat-flat-button color="primary" (click)="onSubmit()" [disabled]="loading || !isFormValid">
+    {{ loading ? 'En cours...' : 'Enregistrer' }}
+  </button>
+</mat-dialog-actions>

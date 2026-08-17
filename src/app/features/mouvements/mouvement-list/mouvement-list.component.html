@@ -1,0 +1,213 @@
+<div class="mouvement-page">
+  <div class="page-header">
+    <div class="page-header-left">
+      <mat-icon class="page-icon">swap_horiz</mat-icon>
+      <div>
+        <h1>{{ ts.t('mouvements.title') }}</h1>
+        <p class="page-subtitle">{{ ts.t('mouvements.subtitle') }}</p>
+      </div>
+    </div>
+    <div class="page-header-actions">
+      <button mat-stroked-button (click)="printList()" matTooltip="Imprimer la liste avec le logo MAHAMANE MULTI SERVICES" class="btn-print">
+        <mat-icon>print</mat-icon> {{ ts.t('mouvements.print') }}
+      </button>
+      <button mat-stroked-button (click)="exportCsv()" matTooltip="Exporter les données en fichier CSV" class="btn-csv">
+        <mat-icon>download</mat-icon> {{ ts.t('mouvements.csv') }}
+      </button>
+      <button mat-stroked-button (click)="openBatchDialog()" matTooltip="Créer plusieurs mouvements en une fois" class="btn-batch">
+        <mat-icon>playlist_add</mat-icon> {{ ts.t('mouvements.lot') }}
+      </button>
+      <button mat-flat-button color="primary" (click)="openCreateDialog()" matTooltip="Enregistrer une entrée ou sortie de stock" class="btn-new">
+        <mat-icon>add</mat-icon> {{ ts.t('mouvements.nouveau') }}
+      </button>
+    </div>
+  </div>
+
+  @if (authService.isEmploye()) {
+    <div class="info-banner">
+      <mat-icon>info</mat-icon>
+      <span>Vous voyez uniquement vos mouvements. Les employés peuvent enregistrer des ventes et des retours clients.</span>
+    </div>
+  }
+
+  <!-- KPI Summary Cards -->
+  <div class="summary-cards">
+    <div class="summary-card" matTooltip="Nombre total de mouvements enregistrés">
+      <div class="summary-icon icon-blue">
+        <mat-icon>swap_horiz</mat-icon>
+      </div>
+      <div class="summary-info">
+        <span class="summary-value">{{ dataSource.data.length }}</span>
+        <span class="summary-label">{{ ts.t('mouvements.totalMouvements') }}</span>
+      </div>
+    </div>
+    <div class="summary-card" matTooltip="Réapprovisionnements et retours clients">
+      <div class="summary-icon icon-green">
+        <mat-icon>arrow_downward</mat-icon>
+      </div>
+      <div class="summary-info">
+        <span class="summary-value">{{ getTotalEntrees() }}</span>
+        <span class="summary-label">{{ ts.t('mouvements.entrees') }}</span>
+      </div>
+    </div>
+    <div class="summary-card" matTooltip="Ventes et sorties de stock">
+      <div class="summary-icon icon-red">
+        <mat-icon>arrow_upward</mat-icon>
+      </div>
+      <div class="summary-info">
+        <span class="summary-value">{{ getTotalSorties() }}</span>
+        <span class="summary-label">{{ ts.t('mouvements.sorties') }}</span>
+      </div>
+    </div>
+    <div class="summary-card" matTooltip="Valeur monétaire de tous les mouvements">
+      <div class="summary-icon icon-purple">
+        <mat-icon>account_balance_wallet</mat-icon>
+      </div>
+      <div class="summary-info">
+        <span class="summary-value">{{ getValeurTotale() | fcfa }}</span>
+        <span class="summary-label">{{ ts.t('mouvements.valeurTotale') }}</span>
+      </div>
+    </div>
+  </div>
+
+  <mat-card class="table-card">
+    <!-- Search & Filter Toolbar -->
+    <div class="table-toolbar">
+      <mat-form-field appearance="outline" class="search-field">
+        <mat-icon matPrefix>search</mat-icon>
+        <mat-label>{{ ts.t('mouvements.search') }}</mat-label>
+        <input matInput [(ngModel)]="searchValue" (ngModelChange)="applyFilter()"
+               placeholder="Produit, utilisateur, motif...">
+        @if (searchValue) {
+          <button matSuffix mat-icon-button (click)="searchValue = ''; applyFilter()">
+            <mat-icon>close</mat-icon>
+          </button>
+        }
+      </mat-form-field>
+
+      <mat-button-toggle-group [(ngModel)]="typeFilter" (ngModelChange)="applyFilter()"
+                               matTooltip="Filtrer par type de mouvement" class="type-toggle">
+        <mat-button-toggle value="">{{ ts.t('mouvements.all') }}</mat-button-toggle>
+        <mat-button-toggle value="entree">{{ ts.t('mouvements.entrees') }}</mat-button-toggle>
+        <mat-button-toggle value="sortie">{{ ts.t('mouvements.sorties') }}</mat-button-toggle>
+      </mat-button-toggle-group>
+
+      <span class="toolbar-spacer"></span>
+      <span class="result-count">
+        <mat-icon>filter_list</mat-icon>
+        {{ dataSource.filteredData.length }} mouvement(s)
+      </span>
+    </div>
+
+    <!-- Advanced Filters -->
+    <div class="advanced-filters">
+      <mat-form-field appearance="outline" class="filter-field">
+        <mat-label>{{ ts.t('mouvements.produit') }}</mat-label>
+        <mat-select [(ngModel)]="produitFilter" (ngModelChange)="applyFilter()">
+          <mat-option [value]="null">{{ ts.t('mouvements.tousLesProduits') }}</mat-option>
+          @for (p of produits; track p.id) {
+            <mat-option [value]="p.id">{{ p.nom }}</mat-option>
+          }
+        </mat-select>
+      </mat-form-field>
+
+      <mat-form-field appearance="outline" class="filter-field">
+        <mat-label>{{ ts.t('mouvements.dateDebut') }}</mat-label>
+        <input matInput [matDatepicker]="pickerFrom" [(ngModel)]="dateFrom" (dateChange)="applyFilter()">
+        <mat-datepicker-toggle matSuffix [for]="pickerFrom"></mat-datepicker-toggle>
+        <mat-datepicker #pickerFrom></mat-datepicker>
+      </mat-form-field>
+
+      <mat-form-field appearance="outline" class="filter-field">
+        <mat-label>{{ ts.t('mouvements.dateFin') }}</mat-label>
+        <input matInput [matDatepicker]="pickerTo" [(ngModel)]="dateTo" (dateChange)="applyFilter()">
+        <mat-datepicker-toggle matSuffix [for]="pickerTo"></mat-datepicker-toggle>
+        <mat-datepicker #pickerTo></mat-datepicker>
+      </mat-form-field>
+
+      @if (dateFrom || dateTo || produitFilter) {
+        <button mat-icon-button (click)="clearFilters()" matTooltip="Réinitialiser les filtres" class="clear-filters-btn">
+          <mat-icon>filter_alt_off</mat-icon>
+        </button>
+      }
+    </div>
+
+    <div class="table-responsive">
+      <table mat-table [dataSource]="dataSource" matSort class="full-width mouvement-table">
+        <ng-container matColumnDef="produit">
+          <th mat-header-cell *matHeaderCellDef mat-sort-header matTooltip="Produit concerné par le mouvement">{{ ts.t('mouvements.produit') }}</th>
+          <td mat-cell *matCellDef="let m">
+            <div class="product-cell">
+              <div class="product-avatar">
+                {{ m.produitNom.charAt(0).toUpperCase() }}
+              </div>
+              <span class="product-name">{{ m.produitNom }}</span>
+            </div>
+          </td>
+        </ng-container>
+
+        <ng-container matColumnDef="utilisateur">
+          <th mat-header-cell *matHeaderCellDef mat-sort-header matTooltip="Utilisateur ayant effectué l'opération">{{ ts.t('mouvements.utilisateur') }}</th>
+          <td mat-cell *matCellDef="let m">
+            <span class="user-name">{{ m.utilisateurNom }}</span>
+          </td>
+        </ng-container>
+
+        <ng-container matColumnDef="type">
+          <th mat-header-cell *matHeaderCellDef mat-sort-header matTooltip="Entrée (ajout de stock) ou Sortie (vente)">{{ ts.t('mouvements.type') }}</th>
+          <td mat-cell *matCellDef="let m">
+            <span [class]="m.typeMouvement === 'sortie' ? 'type-badge type-sortie' : 'type-badge type-entree'"
+                  [matTooltip]="m.typeMouvement === 'sortie' ? 'Vente ou sortie de stock' : 'Retour client ou réapprovisionnement'">
+              <mat-icon class="type-icon">{{ m.typeMouvement === 'sortie' ? 'arrow_upward' : 'arrow_downward' }}</mat-icon>
+              {{ m.typeMouvement === 'sortie' ? 'Sortie' : 'Entrée' }}
+            </span>
+          </td>
+        </ng-container>
+
+        <ng-container matColumnDef="quantite">
+          <th mat-header-cell *matHeaderCellDef mat-sort-header matTooltip="Nombre d'unités déplacées">{{ ts.t('mouvements.quantite') }}</th>
+          <td mat-cell *matCellDef="let m">
+            <span class="quantite-value">{{ m.quantite }}</span>
+          </td>
+        </ng-container>
+
+        <ng-container matColumnDef="valeur">
+          <th mat-header-cell *matHeaderCellDef mat-sort-header matTooltip="Valeur monétaire du mouvement">{{ ts.t('mouvements.valeur') }}</th>
+          <td mat-cell *matCellDef="let m">
+            <span class="valeur-value">{{ m.valeur | fcfa }}</span>
+          </td>
+        </ng-container>
+
+        <ng-container matColumnDef="motif">
+          <th mat-header-cell *matHeaderCellDef matTooltip="Raison du mouvement">{{ ts.t('mouvements.motif') }}</th>
+          <td mat-cell *matCellDef="let m">
+            <span class="motif-text">{{ m.motif || '-' }}</span>
+          </td>
+        </ng-container>
+
+        <ng-container matColumnDef="date">
+          <th mat-header-cell *matHeaderCellDef mat-sort-header matTooltip="Date et heure du mouvement">{{ ts.t('mouvements.date') }}</th>
+          <td mat-cell *matCellDef="let m">
+            <div class="date-cell">
+              <span class="date-value">{{ m.dateMouvement | date:'dd/MM/yyyy' }}</span>
+              <span class="date-time">{{ m.dateMouvement | date:'HH:mm' }}</span>
+            </div>
+          </td>
+        </ng-container>
+
+        <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+        <tr mat-row *matRowDef="let row; columns: displayedColumns;" class="mouvement-row"></tr>
+      </table>
+    </div>
+
+    @if (!loading && dataSource.filteredData.length === 0) {
+      <div class="empty-state">
+        <mat-icon>swap_horiz</mat-icon>
+        <h3>{{ ts.t('mouvements.noResult') }}</h3>
+        <p>{{ searchValue || typeFilter ? 'Modifiez vos critères de recherche.' : 'Aucun mouvement enregistré pour le moment.' }}</p>
+      </div>
+    }
+
+    <mat-paginator [pageSizeOptions]="[10, 25, 50]" showFirstLastButtons />
+  </mat-card>
+</div>

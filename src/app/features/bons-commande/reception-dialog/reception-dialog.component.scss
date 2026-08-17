@@ -1,0 +1,58 @@
+$primary: #6366f1;
+$primary-light: #eef2ff;
+$success: #059669;
+$success-light: #ecfdf5;
+$text-dark: #1a1a2e;
+$text-gray: #6b7280;
+$text-light: #9ca3af;
+
+.reception-dialog { min-width: 500px; @media (max-width: 600px) { min-width: auto; } }
+
+h2[mat-dialog-title] {
+  display: flex; align-items: center; gap: 10px; font-size: 20px; font-weight: 700; color: $text-dark; margin-bottom: 4px;
+  .dialog-icon { font-size: 24px; width: 24px; height: 24px; color: $primary; }
+}
+
+.dialog-desc { font-size: 13px; color: $text-gray; margin: 0 0 20px; }
+
+.reception-lines { display: flex; flex-direction: column; gap: 16px; }
+
+.reception-line {
+  background: #f9fafb; border-radius: 12px; padding: 16px; border: 1px solid #f0f0f0;
+}
+
+.line-header { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; }
+
+.product-avatar {
+  width: 36px; height: 36px; border-radius: 8px; background: $primary; color: white;
+  display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 15px; flex-shrink: 0;
+}
+
+.line-info { display: flex; flex-direction: column; }
+.line-product { font-weight: 700; color: $text-dark; font-size: 14px; }
+.line-meta { font-size: 12px; color: $text-light; margin-top: 2px; }
+
+.line-input-row { display: flex; align-items: center; gap: 16px; }
+
+.qty-field { width: 140px; }
+
+.progress-preview { flex: 1; display: flex; align-items: center; gap: 10px; }
+
+.progress-bar-wrapper {
+  flex: 1; height: 8px; background: #e5e7eb; border-radius: 4px; overflow: hidden;
+}
+.progress-bar-fill {
+  height: 100%; background: $primary; border-radius: 4px; transition: width 0.3s ease;
+  &.complete { background: $success; }
+}
+.progress-label { font-size: 12px; font-weight: 700; color: $text-gray; min-width: 36px; text-align: right; }
+
+.line-error {
+  display: flex; align-items: center; gap: 6px; margin-top: 8px; font-size: 12px; color: #dc2626; font-weight: 600;
+  mat-icon { font-size: 16px; width: 16px; height: 16px; }
+}
+
+mat-dialog-actions {
+  padding: 16px 0 0 !important;
+  button { border-radius: 10px !important; font-weight: 600; }
+}

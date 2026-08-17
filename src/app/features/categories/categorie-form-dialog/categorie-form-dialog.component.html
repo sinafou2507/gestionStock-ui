@@ -1,0 +1,48 @@
+<h2 mat-dialog-title>{{ isEdit ? 'Modifier la catégorie' : 'Nouvelle catégorie' }}</h2>
+
+<mat-dialog-content>
+  <form class="categorie-form" (ngSubmit)="onSave()">
+    <mat-form-field appearance="outline" class="full-width">
+      <mat-label>Nom</mat-label>
+      <input matInput [(ngModel)]="form.nom" name="nom" required placeholder="Nom de la catégorie">
+    </mat-form-field>
+
+    <mat-form-field appearance="outline" class="full-width">
+      <mat-label>Description</mat-label>
+      <textarea matInput [(ngModel)]="form.description" name="description"
+                rows="2" placeholder="Description (optionnel)"></textarea>
+    </mat-form-field>
+
+    <div class="form-row">
+      <mat-form-field appearance="outline">
+        <mat-label>Couleur</mat-label>
+        <input matInput type="color" [(ngModel)]="form.couleur" name="couleur">
+      </mat-form-field>
+
+      <mat-form-field appearance="outline">
+        <mat-label>Icône</mat-label>
+        <mat-select [(ngModel)]="form.icone" name="icone">
+          @for (icon of iconOptions; track icon.value) {
+            <mat-option [value]="icon.value">
+              <mat-icon>{{ icon.value }}</mat-icon> {{ icon.label }}
+            </mat-option>
+          }
+        </mat-select>
+      </mat-form-field>
+    </div>
+
+    <div class="preview-section">
+      <span class="preview-label">Aperçu :</span>
+      <span class="color-dot" [style.background-color]="form.couleur"></span>
+      <mat-icon>{{ form.icone }}</mat-icon>
+      <strong>{{ form.nom || 'Nom...' }}</strong>
+    </div>
+  </form>
+</mat-dialog-content>
+
+<mat-dialog-actions align="end">
+  <button mat-button (click)="onCancel()" [disabled]="saving">Annuler</button>
+  <button mat-flat-button color="primary" (click)="onSave()" [disabled]="saving || !isFormValid">
+    {{ saving ? 'Enregistrement...' : (isEdit ? 'Mettre à jour' : 'Créer') }}
+  </button>
+</mat-dialog-actions>

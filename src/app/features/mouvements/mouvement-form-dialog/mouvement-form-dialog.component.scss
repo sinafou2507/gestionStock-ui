@@ -1,0 +1,118 @@
+.form-grid {
+  display: flex;
+  flex-direction: column;
+  min-width: 400px;
+}
+
+.full-width {
+  width: 100%;
+}
+
+.info-hint {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 10px 12px;
+  background: #fff3cd;
+  border-radius: 6px;
+  font-size: 13px;
+  color: #856404;
+  margin-bottom: 16px;
+
+  mat-icon {
+    font-size: 18px;
+    width: 18px;
+    height: 18px;
+    flex-shrink: 0;
+    margin-top: 1px;
+  }
+}
+
+// Stock Preview Card
+.stock-preview {
+  background: #f7fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+  margin-bottom: 16px;
+  overflow: hidden;
+}
+
+.stock-preview-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 14px;
+  background: #edf2f7;
+  font-size: 13px;
+  font-weight: 600;
+  color: #4a5568;
+
+  mat-icon {
+    font-size: 18px;
+    width: 18px;
+    height: 18px;
+  }
+}
+
+.stock-preview-body {
+  padding: 12px 14px;
+}
+
+.stock-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 4px 0;
+  font-size: 14px;
+
+  &.stock-result {
+    font-weight: 700;
+    font-size: 16px;
+  }
+}
+
+.stock-label {
+  color: #718096;
+}
+
+.stock-value-current {
+  font-weight: 600;
+  color: #2d3748;
+}
+
+.stock-value-after {
+  &.stock-ok { color: #38a169; }
+  &.stock-warning { color: #d69e2e; }
+  &.stock-negative { color: #e53e3e; }
+}
+
+.stock-divider {
+  height: 1px;
+  background: #e2e8f0;
+  margin: 6px 0;
+}
+
+.stock-alert {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 14px;
+  font-size: 12px;
+  font-weight: 600;
+
+  mat-icon {
+    font-size: 16px;
+    width: 16px;
+    height: 16px;
+  }
+
+  &.stock-alert-danger {
+    background: #fed7d7;
+    color: #9b2c2c;
+  }
+
+  &.stock-alert-warning {
+    background: #fefcbf;
+    color: #975a16;
+  }
+}

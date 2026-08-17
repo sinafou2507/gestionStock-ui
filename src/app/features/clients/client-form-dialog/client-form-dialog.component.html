@@ -1,0 +1,59 @@
+<h2 mat-dialog-title>{{ isEdit ? 'Modifier le client' : 'Nouveau client' }}</h2>
+
+<mat-dialog-content>
+  <form class="client-form" (ngSubmit)="onSave()">
+    <mat-form-field appearance="outline" class="full-width">
+      <mat-label>Nom</mat-label>
+      <input matInput [(ngModel)]="form.nom" name="nom" required placeholder="Nom du client"
+             matTooltip="Nom complet ou raison sociale du client">
+    </mat-form-field>
+
+    <div class="form-row">
+      <mat-form-field appearance="outline">
+        <mat-label>Email</mat-label>
+        <input matInput [(ngModel)]="form.email" name="email" type="email" placeholder="email@exemple.com"
+               matTooltip="Adresse email pour les factures et communications">
+      </mat-form-field>
+
+      <mat-form-field appearance="outline">
+        <mat-label>Téléphone</mat-label>
+        <input matInput [(ngModel)]="form.telephone" name="telephone" placeholder="+221 ..."
+               matTooltip="Numéro de contact du client">
+      </mat-form-field>
+    </div>
+
+    <mat-form-field appearance="outline" class="full-width">
+      <mat-label>Adresse</mat-label>
+      <input matInput [(ngModel)]="form.adresse" name="adresse" placeholder="Adresse (optionnel)"
+             matTooltip="Adresse postale complète du client">
+    </mat-form-field>
+
+    <div class="form-row">
+      <mat-form-field appearance="outline">
+        <mat-label>Ville</mat-label>
+        <input matInput [(ngModel)]="form.ville" name="ville" placeholder="Ville"
+               matTooltip="Ville de résidence du client">
+      </mat-form-field>
+
+      <mat-form-field appearance="outline">
+        <mat-label>Pays</mat-label>
+        <input matInput [(ngModel)]="form.pays" name="pays" placeholder="Pays"
+               matTooltip="Pays du client">
+      </mat-form-field>
+    </div>
+
+    <mat-form-field appearance="outline" class="full-width">
+      <mat-label>Notes</mat-label>
+      <textarea matInput [(ngModel)]="form.notes" name="notes"
+                rows="2" placeholder="Notes (optionnel)"
+                matTooltip="Informations complémentaires sur le client (préférences, remarques...)"></textarea>
+    </mat-form-field>
+  </form>
+</mat-dialog-content>
+
+<mat-dialog-actions align="end">
+  <button mat-button (click)="onCancel()" [disabled]="saving">Annuler</button>
+  <button mat-flat-button color="primary" (click)="onSave()" [disabled]="saving || !isFormValid">
+    {{ saving ? 'Enregistrement...' : (isEdit ? 'Mettre à jour' : 'Créer') }}
+  </button>
+</mat-dialog-actions>

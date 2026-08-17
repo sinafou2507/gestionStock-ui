@@ -1,0 +1,182 @@
+$primary: #6366f1;
+$primary-light: #eef2ff;
+$text-dark: #1a1a2e;
+$text-gray: #6b7280;
+$text-light: #9ca3af;
+$border: #e5e7eb;
+$bg-light: #f9fafb;
+
+.rapports-page {
+  max-width: 1400px;
+  margin: 0 auto;
+}
+
+// ─── Revenue Cards ───
+.revenue-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+  margin-bottom: 16px;
+
+  @media (max-width: 768px) {
+    grid-template-columns: 1fr;
+  }
+}
+
+.revenue-card {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 16px;
+  border-radius: 12px !important;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06) !important;
+  border: 1px solid #f0f0f0;
+
+  &:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08) !important;
+  }
+
+  &.highlight {
+    border: 2px solid $primary;
+    background: linear-gradient(135deg, rgba(99, 102, 241, 0.03), rgba(99, 102, 241, 0.06)) !important;
+  }
+
+  .revenue-icon mat-icon {
+    font-size: 28px;
+    width: 28px;
+    height: 28px;
+  }
+
+  .revenue-info {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .revenue-value {
+    font-size: 17px;
+    font-weight: 700;
+    color: $text-dark;
+  }
+
+  .revenue-label {
+    font-size: 11px;
+    color: $text-light;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    font-weight: 600;
+  }
+}
+
+// ─── Charts ───
+.charts-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin-bottom: 12px;
+
+  @media (max-width: 768px) {
+    grid-template-columns: 1fr;
+  }
+}
+
+.chart-card {
+  padding: 16px !important;
+  margin-bottom: 12px;
+  border-radius: 12px !important;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06) !important;
+  border: 1px solid #f0f0f0;
+
+  h3 {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 14px;
+    font-weight: 700;
+    margin: 0 0 12px;
+    color: $text-dark;
+  }
+
+  .chart-title-icon {
+    font-size: 18px;
+    width: 18px;
+    height: 18px;
+    color: $primary;
+  }
+
+  canvas {
+    max-height: 220px !important;
+  }
+}
+
+// ─── Tables ───
+.tables-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin-bottom: 12px;
+
+  @media (max-width: 768px) {
+    grid-template-columns: 1fr;
+  }
+
+  mat-card {
+    border-radius: 12px !important;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06) !important;
+    border: 1px solid #f0f0f0;
+    padding: 0 !important;
+  }
+
+  h3 {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 14px;
+    font-weight: 700;
+    margin: 0 0 8px;
+    padding: 14px 16px 0;
+    color: $text-dark;
+
+    .chart-title-icon {
+      font-size: 18px;
+      width: 18px;
+      height: 18px;
+      color: $primary;
+    }
+  }
+
+  th.mat-header-cell {
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    color: #374151;
+    padding: 8px 16px;
+    background: $bg-light;
+  }
+
+  td.mat-cell {
+    padding: 8px 16px;
+    font-size: 13px;
+    border-bottom: 1px solid #f3f4f6;
+  }
+}
+
+.full-width { width: 100%; }
+
+.no-data {
+  text-align: center;
+  color: $text-light;
+  padding: 20px;
+  font-size: 13px;
+}
+
+.page-header-actions {
+  display: flex;
+  gap: 8px;
+}
+
+// ─── Print ───
+@media print {
+  .page-header-actions { display: none !important; }
+}

@@ -1,0 +1,256 @@
+<!-- Mobile hamburger button -->
+<button class="hamburger-btn" (click)="toggleMobile()" aria-label="Menu">
+  <mat-icon>{{ mobileOpen ? 'close' : 'menu' }}</mat-icon>
+</button>
+
+<!-- Mobile overlay -->
+@if (mobileOpen) {
+  <div class="sidebar-overlay" (click)="closeMobile()"></div>
+}
+
+<div class="sidebar-container" [class.mobile-open]="mobileOpen" [class.collapsed]="collapsed">
+  <!-- Toggle collapse button (desktop only) -->
+  <button class="collapse-btn" (click)="toggleCollapse()" matTooltip="Réduire le menu" matTooltipPosition="right">
+    <mat-icon>{{ collapsed ? 'chevron_right' : 'chevron_left' }}</mat-icon>
+  </button>
+
+  <!-- Logo / Brand -->
+  <div class="logo-section" routerLink="/dashboard" (click)="closeMobile()">
+    <img src="assets/images/logo.jpeg" alt="Logo" class="logo-img">
+    @if (!collapsed) {
+      <div class="brand-info">
+        <span class="brand-name">MAHAMANE</span>
+        <span class="brand-sub">MULTI SERVICES</span>
+      </div>
+    }
+  </div>
+
+  <!-- User Profile -->
+  <a routerLink="/profil" class="profile-section" (click)="closeMobile()"
+     matTooltip="Voir et modifier votre profil" matTooltipPosition="right">
+    <div class="profile-avatar">
+      {{ userInitials }}
+    </div>
+    @if (!collapsed) {
+      <div class="profile-details">
+        <span class="profile-name">{{ authService.currentUser()?.nom }}</span>
+        <span class="profile-role">
+          <span class="role-dot" [class.role-gerant]="authService.currentUser()?.role === 'gerant'"></span>
+          {{ authService.currentUser()?.role === 'gerant' ? 'Gérant' : 'Employé' }}
+        </span>
+      </div>
+    }
+  </a>
+
+  <!-- Navigation Links -->
+  <nav class="nav-section">
+    <!-- Principal section -->
+    <div class="nav-group">
+      @if (!collapsed) {
+        <span class="nav-group-label">{{ ts.t('nav.principal') }}</span>
+      }
+
+      <a routerLink="/dashboard" routerLinkActive="active" class="nav-item"
+         [matTooltip]="collapsed ? ts.t('nav.dashboard') : ''" matTooltipPosition="right"
+         (click)="closeMobile()">
+        <div class="nav-icon-wrapper">
+          <mat-icon>dashboard</mat-icon>
+        </div>
+        @if (!collapsed) { <span>{{ ts.t('nav.dashboard') }}</span> }
+      </a>
+
+      <a routerLink="/produits" routerLinkActive="active" class="nav-item"
+         [matTooltip]="collapsed ? ts.t('nav.produits') : ''" matTooltipPosition="right"
+         (click)="closeMobile()">
+        <div class="nav-icon-wrapper">
+          <mat-icon>inventory</mat-icon>
+        </div>
+        @if (!collapsed) { <span>{{ ts.t('nav.produits') }}</span> }
+      </a>
+
+      <a routerLink="/categories" routerLinkActive="active" class="nav-item"
+         [matTooltip]="collapsed ? ts.t('nav.categories') : ''" matTooltipPosition="right"
+         (click)="closeMobile()">
+        <div class="nav-icon-wrapper">
+          <mat-icon>category</mat-icon>
+        </div>
+        @if (!collapsed) { <span>{{ ts.t('nav.categories') }}</span> }
+      </a>
+
+      <a routerLink="/mouvements" routerLinkActive="active" class="nav-item"
+         [matTooltip]="collapsed ? ts.t('nav.mouvements') : ''" matTooltipPosition="right"
+         (click)="closeMobile()">
+        <div class="nav-icon-wrapper">
+          <mat-icon>swap_horiz</mat-icon>
+        </div>
+        @if (!collapsed) { <span>{{ ts.t('nav.mouvements') }}</span> }
+      </a>
+
+      <a routerLink="/inventaires" routerLinkActive="active" class="nav-item"
+         [matTooltip]="collapsed ? ts.t('nav.inventaires') : ''" matTooltipPosition="right"
+         (click)="closeMobile()">
+        <div class="nav-icon-wrapper">
+          <mat-icon>fact_check</mat-icon>
+        </div>
+        @if (!collapsed) { <span>{{ ts.t('nav.inventaires') }}</span> }
+      </a>
+    </div>
+
+    <!-- Commercial section -->
+    <div class="nav-group">
+      @if (!collapsed) {
+        <span class="nav-group-label">Commercial</span>
+      } @else {
+        <div class="nav-divider-mini"></div>
+      }
+
+      <a routerLink="/fournisseurs" routerLinkActive="active" class="nav-item"
+         [matTooltip]="collapsed ? ts.t('nav.fournisseurs') : ''" matTooltipPosition="right"
+         (click)="closeMobile()">
+        <div class="nav-icon-wrapper">
+          <mat-icon>business</mat-icon>
+        </div>
+        @if (!collapsed) { <span>{{ ts.t('nav.fournisseurs') }}</span> }
+      </a>
+
+      <a routerLink="/clients" routerLinkActive="active" class="nav-item"
+         [matTooltip]="collapsed ? ts.t('nav.clients') : ''" matTooltipPosition="right"
+         (click)="closeMobile()">
+        <div class="nav-icon-wrapper">
+          <mat-icon>people</mat-icon>
+        </div>
+        @if (!collapsed) { <span>{{ ts.t('nav.clients') }}</span> }
+      </a>
+
+      <a routerLink="/devis" routerLinkActive="active" class="nav-item"
+         [matTooltip]="collapsed ? 'Devis' : ''" matTooltipPosition="right"
+         (click)="closeMobile()">
+        <div class="nav-icon-wrapper">
+          <mat-icon>request_quote</mat-icon>
+        </div>
+        @if (!collapsed) { <span>Devis</span> }
+      </a>
+
+      <a routerLink="/factures" routerLinkActive="active" class="nav-item"
+         [matTooltip]="collapsed ? ts.t('nav.factures') : ''" matTooltipPosition="right"
+         (click)="closeMobile()">
+        <div class="nav-icon-wrapper">
+          <mat-icon>receipt_long</mat-icon>
+        </div>
+        @if (!collapsed) { <span>{{ ts.t('nav.factures') }}</span> }
+      </a>
+
+      <a routerLink="/bons-commande" routerLinkActive="active" class="nav-item"
+         [matTooltip]="collapsed ? 'Bons de commande' : ''" matTooltipPosition="right"
+         (click)="closeMobile()">
+        <div class="nav-icon-wrapper">
+          <mat-icon>shopping_cart</mat-icon>
+        </div>
+        @if (!collapsed) { <span>Bons de commande</span> }
+      </a>
+
+      <a routerLink="/reapprovisionnement" routerLinkActive="active" class="nav-item"
+         [matTooltip]="collapsed ? ts.t('nav.reapprovisionnement') : ''" matTooltipPosition="right"
+         (click)="closeMobile()">
+        <div class="nav-icon-wrapper">
+          <mat-icon>local_shipping</mat-icon>
+        </div>
+        @if (!collapsed) { <span>{{ ts.t('nav.reapprovisionnement') }}</span> }
+      </a>
+
+      <a routerLink="/alertes" routerLinkActive="active" class="nav-item"
+         [matTooltip]="collapsed ? ts.t('nav.alertes') : ''" matTooltipPosition="right"
+         (click)="closeMobile()">
+        <div class="nav-icon-wrapper"
+          [matBadge]="alerteCount()"
+          [matBadgeHidden]="alerteCount() === 0"
+          matBadgeColor="warn"
+          matBadgeSize="small">
+          <mat-icon>notifications</mat-icon>
+        </div>
+        @if (!collapsed) { <span>{{ ts.t('nav.alertes') }}</span> }
+      </a>
+      <a routerLink="/mobile-scan" routerLinkActive="active" class="nav-item nav-item-scan"
+         [matTooltip]="collapsed ? 'Scan mobile' : ''" matTooltipPosition="right"
+         (click)="closeMobile()">
+        <mat-icon>qr_code_scanner</mat-icon>
+        @if (!collapsed) { <span>Scan mobile</span> }
+      </a>
+    </div>
+
+    <!-- Gerant-only links -->
+    @if (authService.isGerant()) {
+      <div class="nav-group">
+        @if (!collapsed) {
+          <span class="nav-group-label">{{ ts.t('nav.administration') }}</span>
+        } @else {
+          <div class="nav-divider-mini"></div>
+        }
+
+        <a routerLink="/utilisateurs" routerLinkActive="active" class="nav-item"
+           [matTooltip]="collapsed ? ts.t('nav.utilisateurs') : ''" matTooltipPosition="right"
+           (click)="closeMobile()">
+          <div class="nav-icon-wrapper">
+            <mat-icon>manage_accounts</mat-icon>
+          </div>
+          @if (!collapsed) { <span>{{ ts.t('nav.utilisateurs') }}</span> }
+        </a>
+
+        <a routerLink="/rapports" routerLinkActive="active" class="nav-item"
+           [matTooltip]="collapsed ? ts.t('nav.rapports') : ''" matTooltipPosition="right"
+           (click)="closeMobile()">
+          <div class="nav-icon-wrapper">
+            <mat-icon>assessment</mat-icon>
+          </div>
+          @if (!collapsed) { <span>{{ ts.t('nav.rapports') }}</span> }
+        </a>
+
+        <a routerLink="/import" routerLinkActive="active" class="nav-item"
+           [matTooltip]="collapsed ? ts.t('nav.import') : ''" matTooltipPosition="right"
+           (click)="closeMobile()">
+          <div class="nav-icon-wrapper">
+            <mat-icon>upload_file</mat-icon>
+          </div>
+          @if (!collapsed) { <span>{{ ts.t('nav.import') }}</span> }
+        </a>
+
+        <a routerLink="/audit" routerLinkActive="active" class="nav-item"
+           [matTooltip]="collapsed ? ts.t('nav.audit') : ''" matTooltipPosition="right"
+           (click)="closeMobile()">
+          <div class="nav-icon-wrapper">
+            <mat-icon>history</mat-icon>
+          </div>
+          @if (!collapsed) { <span>{{ ts.t('nav.audit') }}</span> }
+        </a>
+
+        <a routerLink="/parametres" routerLinkActive="active" class="nav-item"
+           [matTooltip]="collapsed ? 'Paramètres' : ''" matTooltipPosition="right"
+           (click)="closeMobile()">
+          <div class="nav-icon-wrapper">
+            <mat-icon>settings</mat-icon>
+          </div>
+          @if (!collapsed) { <span>Paramètres</span> }
+        </a>
+      </div>
+    }
+  </nav>
+
+  <!-- Bottom Actions -->
+  <div class="bottom-section">
+    <button class="action-btn" (click)="themeService.toggle()"
+            [matTooltip]="themeService.darkMode() ? ts.t('theme.light') : ts.t('theme.dark')" matTooltipPosition="right">
+      <mat-icon>{{ themeService.darkMode() ? 'light_mode' : 'dark_mode' }}</mat-icon>
+      @if (!collapsed) { <span>{{ themeService.darkMode() ? ts.t('theme.light') : ts.t('theme.dark') }}</span> }
+    </button>
+    <button class="action-btn"
+            (click)="ts.setLang(ts.currentLang() === 'fr' ? 'en' : 'fr')"
+            matTooltip="Changer de langue" matTooltipPosition="right">
+      <mat-icon>translate</mat-icon>
+      @if (!collapsed) { <span>{{ ts.currentLang() === 'fr' ? 'English' : 'Français' }}</span> }
+    </button>
+    <button class="action-btn logout-btn" (click)="logout()" matTooltip="{{ ts.t('nav.logout') }}" matTooltipPosition="right">
+      <mat-icon>logout</mat-icon>
+      @if (!collapsed) { <span>{{ ts.t('nav.logout') }}</span> }
+    </button>
+  </div>
+</div>

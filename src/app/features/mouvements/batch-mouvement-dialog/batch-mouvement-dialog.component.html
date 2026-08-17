@@ -1,0 +1,62 @@
+<h2 mat-dialog-title>Operations en lot</h2>
+
+<mat-dialog-content>
+  <p class="batch-hint">Ajoutez plusieurs mouvements a soumettre en une seule fois.</p>
+
+  @for (line of lines; let i = $index; track i) {
+    <div class="batch-line">
+      <div class="line-header">
+        <span class="line-number">Ligne {{ i + 1 }}</span>
+        @if (lines.length > 1) {
+          <button mat-icon-button (click)="removeLine(i)" color="warn">
+            <mat-icon>delete</mat-icon>
+          </button>
+        }
+      </div>
+
+      <div class="line-fields">
+        <mat-form-field appearance="outline" class="field-produit">
+          <mat-label>Produit</mat-label>
+          <mat-select [(ngModel)]="line.produitId" required>
+            @for (p of produits; track p.id) {
+              <mat-option [value]="p.id">{{ p.nom }} ({{ p.quantiteStock }})</mat-option>
+            }
+          </mat-select>
+        </mat-form-field>
+
+        <mat-form-field appearance="outline" class="field-type">
+          <mat-label>Type</mat-label>
+          <mat-select [(ngModel)]="line.typeMouvement">
+            <mat-option value="sortie">Sortie</mat-option>
+            <mat-option value="entree">Entree</mat-option>
+          </mat-select>
+        </mat-form-field>
+
+        <mat-form-field appearance="outline" class="field-qty">
+          <mat-label>Quantite</mat-label>
+          <input matInput type="number" [(ngModel)]="line.quantite" min="1" required>
+        </mat-form-field>
+
+        <mat-form-field appearance="outline" class="field-motif">
+          <mat-label>Motif</mat-label>
+          <input matInput [(ngModel)]="line.motif" placeholder="Optionnel">
+        </mat-form-field>
+      </div>
+    </div>
+    @if (!$last) {
+      <mat-divider />
+    }
+  }
+
+  <button mat-stroked-button (click)="addLine()" class="add-line-btn">
+    <mat-icon>add</mat-icon> Ajouter une ligne
+  </button>
+</mat-dialog-content>
+
+<mat-dialog-actions align="end">
+  <span class="batch-count">{{ lines.length }} mouvement(s)</span>
+  <button mat-button mat-dialog-close>Annuler</button>
+  <button mat-flat-button color="primary" (click)="submit()" [disabled]="!isValid() || submitting">
+    {{ submitting ? 'Soumission...' : 'Soumettre tout' }}
+  </button>
+</mat-dialog-actions>

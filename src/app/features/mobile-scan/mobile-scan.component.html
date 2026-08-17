@@ -1,0 +1,359 @@
+<div class="caisse-root">
+
+  <!-- ═══ Header ══════════════════════════════════════════════════════════════ -->
+  <header class="caisse-header">
+    <button class="btn-icon" (click)="retourDashboard()">
+      <span class="material-icons">arrow_back</span>
+    </button>
+    <div class="header-center">
+      <span class="header-title">Caisse</span>
+      @if (session()) {
+        <span class="session-badge open">● Session ouverte</span>
+      } @else {
+        <span class="session-badge closed">○ Fermée</span>
+      }
+    </div>
+    <div class="header-actions">
+      @if (session()) {
+        <button class="btn-icon btn-close-session" (click)="montantCaisseInput.set(0); dialogFermeture.set(true)" title="Fermer la caisse">
+          <span class="material-icons">lock</span>
+        </button>
+      }
+    </div>
+  </header>
+
+  <!-- ═══ Onglets mobile ════════════════════════════════════════════════════ -->
+  <div class="tabs-mobile">
+    <button class="tab" [class.active]="modeOnglet() === 'caisse'" (click)="modeOnglet.set('caisse')">
+      <span class="material-icons">point_of_sale</span>
+      Caisse
+    </button>
+    <button class="tab" [class.active]="modeOnglet() === 'panier'" (click)="modeOnglet.set('panier')">
+      <span class="material-icons">shopping_cart</span>
+      Panier
+      @if (nbArticles() > 0) {
+        <span class="tab-badge">{{ nbArticles() }}</span>
+      }
+    </button>
+  </div>
+
+  <!-- ═══ Layout principal ═════════════════════════════════════════════════ -->
+  <div class="caisse-body">
+
+    <!-- ─── GAUCHE : Panier ──────────────────────────────────────────────── -->
+    <section class="panel-panier" [class.tab-active]="modeOnglet() === 'panier'">
+      <div class="panel-header">
+        <h2>Panier</h2>
+        @if (panier().length > 0) {
+          <button class="btn-text-danger" (click)="viderPanier()">Vider</button>
+        }
+      </div>
+
+      @if (panier().length === 0) {
+        <div class="empty-panier">
+          <span class="material-icons">shopping_cart_checkout</span>
+          <p>Scannez un produit pour commencer</p>
+        </div>
+      } @else {
+        <div class="lignes">
+          @for (ligne of panier(); track ligne.lot.id; let i = $index) {
+            <div class="ligne-card" [@slideIn]>
+              <div class="ligne-info">
+                <span class="ligne-nom">{{ ligne.produitNom }}</span>
+                <span class="ligne-lot">Lot {{ ligne.lot.dateLotFormatted }} · {{ ligne.lot.reference }}</span>
+                <span class="ligne-prix">{{ ligne.prixUnitaire | number:'1.0-0' }} FCFA × {{ ligne.quantite }} = <strong>{{ ligne.prixUnitaire * ligne.quantite | number:'1.0-0' }}</strong></span>
+              </div>
+              <div class="ligne-qty">
+                <button class="qty-btn" (click)="decrementer(i)">
+                  <span class="material-icons">{{ ligne.quantite === 1 ? 'delete_outline' : 'remove' }}</span>
+                </button>
+                <span class="qty-val">{{ ligne.quantite }}</span>
+                <button class="qty-btn" (click)="incrementer(i)">
+                  <span class="material-icons">add</span>
+                </button>
+              </div>
+            </div>
+          }
+        </div>
+
+        <div class="sous-total">
+          <span>{{ nbArticles() }} article{{ nbArticles() > 1 ? 's' : '' }}</span>
+          <strong>{{ total() | number:'1.0-0' }} FCFA</strong>
+        </div>
+      }
+    </section>
+
+    <!-- ─── DROITE : Pavé de contrôle ────────────────────────────────────── -->
+    <section class="panel-caisse" [class.tab-active]="modeOnglet() === 'caisse'">
+
+      <!-- Feedback scan -->
+      @if (scanError()) {
+        <div class="feedback feedback-error">
+          <span class="material-icons">error_outline</span>{{ scanError() }}
+        </div>
+      }
+      @if (scanSuccess()) {
+        <div class="feedback feedback-success">
+          <span class="material-icons">check_circle_outline</span>{{ scanSuccess() }}
+        </div>
+      }
+      @if (loadingScan()) {
+        <div class="feedback feedback-info">
+          <div class="mini-spinner"></div> Recherche du produit…
+        </div>
+      }
+
+      <!-- Total -->
+      <div class="total-display">
+        <span class="total-label">TOTAL À PAYER</span>
+        <span class="total-amount">{{ total() | number:'1.0-0' }}<small> FCFA</small></span>
+      </div>
+
+      <!-- Bouton Scanner -->
+      <button class="btn-scan" [class.scanning]="scannerActif()" (click)="toggleScanner()">
+        <span class="material-icons">{{ scannerActif() ? 'stop_circle' : 'qr_code_scanner' }}</span>
+        {{ scannerActif() ? 'STOP SCANNER' : 'SCANNER' }}
+      </button>
+
+      <!-- Saisie manuelle (test / fallback) -->
+      <form class="saisie-manuelle" (ngSubmit)="saisirManuellement()">
+        <input
+          type="text"
+          [(ngModel)]="codeManuel"
+          name="codeManuel"
+          placeholder="ex: CAH96-280426"
+          autocomplete="off"
+          autocorrect="off"
+          autocapitalize="characters"
+        >
+        <button type="submit">
+          <span class="material-icons">keyboard_return</span>
+        </button>
+      </form>
+
+      <!-- Zone scanner -->
+      @if (scannerActif()) {
+        <div class="scanner-wrapper">
+          <div id="qr-reader"></div>
+          <div class="scanner-corners">
+            <span class="corner tl"></span><span class="corner tr"></span>
+            <span class="corner bl"></span><span class="corner br"></span>
+          </div>
+          <p class="scanner-hint">Pointez vers un code-barres ou QR code</p>
+        </div>
+      }
+
+      <!-- Mode paiement -->
+      <div class="paiement-section">
+        <p class="section-label">Mode de paiement</p>
+        <div class="modes-grid">
+          @for (mode of MODES_PAIEMENT; track mode.key) {
+            <button class="mode-btn"
+                    [class.selected]="modePaiement() === mode.key"
+                    [style.--mode-color]="mode.color"
+                    (click)="modePaiement.set(mode.key)">
+              <span class="mode-icon">{{ mode.icon }}</span>
+              <span class="mode-label">{{ mode.label }}</span>
+            </button>
+          }
+        </div>
+      </div>
+
+      <!-- Montant reçu (espèces seulement) -->
+      @if (modePaiement() === 'especes') {
+        <div class="montant-recu-section">
+          <label>Montant reçu</label>
+          <div class="input-fcfa">
+            <input type="number" [ngModel]="montantRecu()" (ngModelChange)="montantRecu.set($event)"
+                   placeholder="0" min="0">
+            <span>FCFA</span>
+          </div>
+          @if (montantRecu() > 0 && montantRecu() >= total()) {
+            <div class="rendu">
+              Rendu : <strong>{{ montantRenduPreview() | number:'1.0-0' }} FCFA</strong>
+            </div>
+          }
+        </div>
+      }
+
+      <!-- Valider -->
+      <button class="btn-valider" [disabled]="panier().length === 0 || loadingVente()"
+              (click)="dialogConfirmation.set(true)">
+        @if (loadingVente()) {
+          <div class="mini-spinner"></div> Enregistrement…
+        } @else {
+          <span class="material-icons">check_circle</span>
+          VALIDER LA VENTE
+        }
+      </button>
+
+      <!-- Fermer la caisse -->
+      @if (session()) {
+        <button class="btn-fermer-caisse" (click)="montantCaisseInput.set(0); dialogFermeture.set(true)">
+          <span class="material-icons">lock_open</span>
+          Fermer la caisse
+        </button>
+      }
+
+    </section>
+  </div>
+
+  <!-- ═══ Dialog : Ouvrir caisse ═══════════════════════════════════════════ -->
+  @if (dialogOuverture()) {
+    <div class="dialog-overlay">
+      <div class="dialog">
+        <div class="dialog-icon">🏪</div>
+        <h3>Ouvrir la caisse</h3>
+        <p class="dialog-sub">Saisissez le fond de caisse initial</p>
+        <div class="input-fcfa">
+          <input type="number" [ngModel]="montantCaisseInput()" (ngModelChange)="montantCaisseInput.set($event)"
+                 placeholder="0" min="0" autofocus>
+          <span>FCFA</span>
+        </div>
+        <div class="dialog-actions">
+          <button class="btn-dialog-primary" (click)="ouvrirCaisse()">Ouvrir</button>
+          <button class="btn-dialog-secondary" (click)="retourDashboard()">Annuler</button>
+        </div>
+      </div>
+    </div>
+  }
+
+  <!-- ═══ Dialog : Fermer caisse ═══════════════════════════════════════════ -->
+  @if (dialogFermeture()) {
+    <div class="dialog-overlay">
+      <div class="dialog dialog-fermeture">
+        <div class="dialog-icon">🔒</div>
+        <h3>Clôture de caisse</h3>
+
+        @if (session()) {
+          <div class="cloture-stats">
+            <div class="cloture-row">
+              <span>Ouverture</span>
+              <strong>{{ session()!.dateOuverture | date:'HH:mm' }}</strong>
+            </div>
+            <div class="cloture-row">
+              <span>Nombre de ventes</span>
+              <strong>{{ session()!.nbVentes }}</strong>
+            </div>
+            <div class="cloture-row">
+              <span>Fond initial</span>
+              <strong>{{ session()!.montantInitial | number:'1.0-0' }} FCFA</strong>
+            </div>
+            <div class="cloture-row highlight">
+              <span>Total ventes</span>
+              <strong>{{ session()!.totalVentes | number:'1.0-0' }} FCFA</strong>
+            </div>
+            <div class="cloture-row theorique">
+              <span>Montant théorique</span>
+              <strong>{{ (session()!.montantInitial + session()!.totalVentes) | number:'1.0-0' }} FCFA</strong>
+            </div>
+          </div>
+        }
+
+        <div class="cloture-input-section">
+          <label>Comptez votre tiroir-caisse et saisissez le montant réel :</label>
+          <div class="input-fcfa">
+            <input type="number" [ngModel]="montantCaisseInput()" (ngModelChange)="montantCaisseInput.set($event)"
+                   placeholder="0" min="0" autofocus>
+            <span>FCFA</span>
+          </div>
+          @if (montantCaisseInput() > 0 && session()) {
+            <div class="ecart-preview" [class.ecart-ok]="ecartPreview() === 0" [class.ecart-neg]="ecartPreview() < 0" [class.ecart-pos]="ecartPreview() > 0">
+              <span class="material-icons">{{ ecartPreview() === 0 ? 'check_circle' : ecartPreview() > 0 ? 'trending_up' : 'warning' }}</span>
+              Écart : <strong>{{ ecartPreview() > 0 ? '+' : '' }}{{ ecartPreview() | number:'1.0-0' }} FCFA</strong>
+              <em>{{ ecartPreview() === 0 ? 'Caisse parfaite ✓' : ecartPreview() > 0 ? 'Excédent' : 'Manque' }}</em>
+            </div>
+          }
+        </div>
+
+        <div class="dialog-actions">
+          <button class="btn-dialog-danger" (click)="fermerCaisse()" [disabled]="loadingFermeture()">
+            @if (loadingFermeture()) { <div class="mini-spinner"></div> } @else { <span class="material-icons">lock</span> }
+            Clôturer la caisse
+          </button>
+          <button class="btn-dialog-secondary" (click)="dialogFermeture.set(false)">Annuler</button>
+        </div>
+      </div>
+    </div>
+  }
+
+  <!-- ═══ Dialog : Rapport de clôture ══════════════════════════════════════ -->
+  @if (rapportCloture()) {
+    <div class="dialog-overlay">
+      <div class="dialog dialog-rapport">
+        <div class="dialog-icon">📊</div>
+        <h3>Rapport de clôture</h3>
+        <p class="dialog-sub">{{ rapportCloture()!.date | date:'EEEE d MMMM yyyy':'':'fr' }}</p>
+
+        <div class="rapport-grid">
+          <div class="rapport-bloc">
+            <span class="rapport-label">Ventes du jour</span>
+            <span class="rapport-val green">{{ rapportCloture()!.nbVentes }} ventes</span>
+          </div>
+          <div class="rapport-bloc">
+            <span class="rapport-label">Recette totale</span>
+            <span class="rapport-val green">{{ rapportCloture()!.totalVentes | number:'1.0-0' }} FCFA</span>
+          </div>
+          <div class="rapport-bloc">
+            <span class="rapport-label">Montant réel</span>
+            <span class="rapport-val">{{ rapportCloture()!.montantFinal | number:'1.0-0' }} FCFA</span>
+          </div>
+          <div class="rapport-bloc" [class.ecart-bloc-neg]="rapportCloture()!.ecart < 0" [class.ecart-bloc-ok]="rapportCloture()!.ecart >= 0">
+            <span class="rapport-label">Écart de caisse</span>
+            <span class="rapport-val" [class.red]="rapportCloture()!.ecart < 0" [class.green]="rapportCloture()!.ecart >= 0">
+              {{ rapportCloture()!.ecart > 0 ? '+' : '' }}{{ rapportCloture()!.ecart | number:'1.0-0' }} FCFA
+            </span>
+          </div>
+        </div>
+
+        <button class="btn-dialog-primary" (click)="rapportCloture.set(null); retourDashboard()">
+          <span class="material-icons">home</span>
+          Retour au tableau de bord
+        </button>
+      </div>
+    </div>
+  }
+
+  <!-- ═══ Dialog : Confirmation vente ══════════════════════════════════════ -->
+  @if (dialogConfirmation()) {
+    <div class="dialog-overlay">
+      <div class="dialog">
+        <div class="dialog-icon">🧾</div>
+        <h3>Confirmer la vente</h3>
+        <div class="confirm-recap">
+          <div class="confirm-row"><span>Articles</span><strong>{{ nbArticles() }}</strong></div>
+          <div class="confirm-row"><span>Mode</span><strong>{{ modePaiementLabel() }}</strong></div>
+          <div class="confirm-row total-row"><span>Total</span><strong>{{ total() | number:'1.0-0' }} FCFA</strong></div>
+          @if (modePaiement() === 'especes' && montantRenduPreview() > 0) {
+            <div class="confirm-row rendu-row"><span>À rendre</span><strong>{{ montantRenduPreview() | number:'1.0-0' }} FCFA</strong></div>
+          }
+        </div>
+        <div class="dialog-actions">
+          <button class="btn-dialog-primary" (click)="confirmerVente()" [disabled]="loadingVente()">
+            @if (loadingVente()) { <div class="mini-spinner"></div> } @else { Confirmer }
+          </button>
+          <button class="btn-dialog-secondary" (click)="dialogConfirmation.set(false)">Annuler</button>
+        </div>
+      </div>
+    </div>
+  }
+
+  <!-- ═══ Dialog : Résultat vente ══════════════════════════════════════════ -->
+  @if (dialogResultat()) {
+    <div class="dialog-overlay">
+      <div class="dialog dialog-success">
+        <div class="dialog-icon">✅</div>
+        <h3>Vente enregistrée !</h3>
+        <p class="ref-badge">{{ dialogResultat()!.reference }}</p>
+        <div class="confirm-recap">
+          <div class="confirm-row"><span>Montant</span><strong>{{ dialogResultat()!.montantTotal | number:'1.0-0' }} FCFA</strong></div>
+          @if (dialogResultat()!.montantRendu > 0) {
+            <div class="confirm-row rendu-row"><span>Rendu</span><strong>{{ dialogResultat()!.montantRendu | number:'1.0-0' }} FCFA</strong></div>
+          }
+        </div>
+        <button class="btn-dialog-primary" (click)="dialogResultat.set(null)">Nouvelle vente</button>
+      </div>
+    </div>
+  }
+
+</div>

@@ -1,0 +1,1 @@
+import{ka as e}from"./chunk-WIU4GFR7.js";var a=(()=>{class t{transform(r){if(r==null)return"0 FCFA";try{return Math.round(r).toString().replace(/\B(?=(\d{3})+(?!\d))/g," ")+" FCFA"}catch{return"0 FCFA"}}static{this.\u0275fac=function(n){return new(n||t)}}static{this.\u0275pipe=e({name:"fcfa",type:t,pure:!0,standalone:!0})}}return t})();export{a};

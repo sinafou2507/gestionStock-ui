@@ -1,0 +1,52 @@
+<h2 mat-dialog-title>Validation de la demande</h2>
+
+<mat-dialog-content>
+  <div class="demande-summary">
+    <div class="summary-row">
+      <span class="label">Produit :</span>
+      <span class="value">{{ demande.produitNom }}</span>
+    </div>
+    <div class="summary-row">
+      <span class="label">Quantité demandée :</span>
+      <span class="value highlight">{{ demande.quantiteDemandee }}</span>
+    </div>
+    <div class="summary-row">
+      <span class="label">Stock actuel :</span>
+      <span class="value" [class.stock-low]="demande.quantiteStock <= demande.seuilAlerte">
+        {{ demande.quantiteStock }}
+      </span>
+    </div>
+    <div class="summary-row">
+      <span class="label">Seuil d'alerte :</span>
+      <span class="value">{{ demande.seuilAlerte }}</span>
+    </div>
+    <div class="summary-row">
+      <span class="label">Demandeur :</span>
+      <span class="value">{{ demande.demandeurNom }}</span>
+    </div>
+    @if (demande.motif) {
+      <div class="summary-row">
+        <span class="label">Motif :</span>
+        <span class="value">{{ demande.motif }}</span>
+      </div>
+    }
+  </div>
+
+  <mat-form-field appearance="outline" class="full-width">
+    <mat-label>Notes (obligatoire en cas de rejet)</mat-label>
+    <textarea matInput [(ngModel)]="notes" rows="3"
+              placeholder="Commentaire sur la validation ou motif de rejet..."></textarea>
+  </mat-form-field>
+</mat-dialog-content>
+
+<mat-dialog-actions align="end">
+  <button mat-button (click)="cancel()">Annuler</button>
+  <button mat-flat-button color="warn" (click)="rejeter()" [disabled]="loading">
+    <mat-icon>close</mat-icon>
+    Rejeter
+  </button>
+  <button mat-flat-button color="primary" (click)="valider()" [disabled]="loading">
+    <mat-icon>check</mat-icon>
+    {{ loading ? 'En cours...' : 'Valider' }}
+  </button>
+</mat-dialog-actions>

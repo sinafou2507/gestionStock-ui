@@ -1,0 +1,22 @@
+<mat-card class="kpi-card" [style.border-left-color]="color()"
+  [matTooltip]="tooltip()" matTooltipPosition="above">
+  <mat-card-content class="kpi-content">
+    <div class="kpi-icon" [style.background-color]="color() + '1A'" [style.color]="color()">
+      <mat-icon>{{ icon() }}</mat-icon>
+    </div>
+    <div class="kpi-info">
+      <span class="kpi-value">{{ value() }}</span>
+      <span class="kpi-label">{{ label() }}</span>
+      @if (trend() !== null) {
+        <div class="kpi-trend" [class.trend-up]="trendDirection() === 'up'"
+             [class.trend-down]="trendDirection() === 'down'"
+             [class.trend-neutral]="trendDirection() === 'neutral'">
+          <mat-icon class="trend-icon">
+            {{ trendDirection() === 'up' ? 'trending_up' : trendDirection() === 'down' ? 'trending_down' : 'trending_flat' }}
+          </mat-icon>
+          <span>{{ trend()! >= 0 ? '+' : '' }}{{ trend() }}%</span>
+        </div>
+      }
+    </div>
+  </mat-card-content>
+</mat-card>
